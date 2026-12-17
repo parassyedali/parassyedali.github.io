@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>404 — Frame Not Found | Paras Syed Ali</title>
+  <meta name="robots" content="noindex" />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080B10;
+      --surface: #0F141D;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #22D3EE;
+      --amber: #F59E0B;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px;
+      position: relative;
+      overflow-x: clip;
+    }
+
+    .calibration-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px, 128px 128px, 128px 128px;
+    }
+
+    .roi-box {
+      position: relative;
+      z-index: 1;
+      max-width: 520px;
+      width: 100%;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 40px 32px;
+      text-align: left;
+    }
+
+    .roi-corner {
+      position: absolute;
+      width: 12px;
+      height: 12px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+    }
+    .roi-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .roi-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .roi-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .roi-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    .status {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.1em;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      display: inline-block;
+      padding: 4px 8px;
+      border-radius: 3px;
+      margin-bottom: 20px;
+    }
+
+    h1 {
+      font-size: clamp(2rem, 6vw, 2.75rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.1;
+      margin-bottom: 12px;
+    }
+
+    p {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.6;
+      margin-bottom: 28px;
+    }
+
+    .btn {
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      padding: 10px 18px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 4px;
+      text-decoration: none;
+      background: var(--accent);
+      color: #041216;
+      font-weight: 500;
+      transition: background-color 0.2s ease;
+    }
+    .btn:hover { background: #67E8F9; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+
+    @media (prefers-reduced-motion: reduce) {
+      .btn { transition-duration: 0.01ms !important; }
+    }
+  </style>
+</head>
+<body>
+  <div class="calibration-grid" aria-hidden="true"></div>
+  <main class="roi-box">
+    <span class="roi-corner roi-tl" aria-hidden="true"></span>
+    <span class="roi-corner roi-tr" aria-hidden="true"></span>
+    <span class="roi-corner roi-bl" aria-hidden="true"></span>
+    <span class="roi-corner roi-br" aria-hidden="true"></span>
+    <div class="status">HTTP 404 // NO_SIGNAL</div>
+    <h1>Frame not found</h1>
+    <p>The page you requested isn't at this coordinate. It may have been moved, renamed, or hasn't been captured yet.</p>
+    <a href="/" class="btn">← Return to Home</a>
+  </main>
+</body>
+</html>
