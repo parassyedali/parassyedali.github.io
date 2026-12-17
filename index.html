@@ -356,6 +356,21 @@
       color: var(--muted);
       border: 1px dashed rgba(255, 255, 255, 0.1);
     }
+    .frame-media {
+      aspect-ratio: 4 / 3;
+      background: #000;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.08);
+    }
+    .frame-media img {
+      width: 100%;
+      height: 100%;
+      object-fit: contain;
+      display: block;
+    }
     .frame-caption { font-family: var(--mono); font-size: 0.7rem; color: var(--muted); margin-top: 10px; }
 
     /* Blog List */
@@ -701,8 +716,10 @@
           <span class="roi-corner roi-tr" aria-hidden="true"></span>
           <span class="roi-corner roi-bl" aria-hidden="true"></span>
           <span class="roi-corner roi-br" aria-hidden="true"></span>
-          <div class="frame-placeholder">[ Swap in photo 1 ]</div>
-          <div class="frame-caption hud-tag">FRAME_01<span class="hud-prefix" aria-hidden="true"> //</span> PLACEHOLDER</div>
+          <div class="frame-media">
+            <img src="/assets/noise-removal.gif" width="785" height="447" loading="lazy" decoding="async" alt="Animated monochrome skyline progressing through frequency-domain FFT filtering to remove periodic diagonal noise" />
+          </div>
+          <div class="frame-caption hud-tag">FRAME_01<span class="hud-prefix" aria-hidden="true"> //</span> Periodic Noise Removal</div>
         </div>
         <div class="roi-box frame-card">
           <span class="roi-corner roi-tl" aria-hidden="true"></span>
