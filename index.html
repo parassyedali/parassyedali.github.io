@@ -198,19 +198,26 @@
       font-size: 0.78rem;
       padding: 8px 0;
       border-bottom: 1px dashed rgba(255, 255, 255, 0.08);
+      gap: 12px;
     }
     .spec-row:last-child { border-bottom: none; }
-    .spec-key { color: var(--muted); }
+    .spec-key { color: var(--muted); white-space: nowrap; }
     .spec-val { color: var(--text); text-align: right; }
 
     /* Experience Table */
     .pipeline-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
     .pipeline-table tr { border-bottom: 1px solid var(--border); }
     .pipeline-table td { padding: 16px 8px; vertical-align: top; }
-    .pipe-date { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; width: 140px; }
+    .pipe-date { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; width: 150px; }
     .pipe-org { font-weight: 500; color: var(--text); }
     .pipe-role { color: var(--muted); font-size: 0.92rem; }
-    .bio-text { color: var(--muted); max-width: 680px; font-size: 0.98rem; }
+    .bio-text { color: var(--muted); max-width: 720px; font-size: 0.98rem; margin-bottom: 12px; }
+    .stack-line {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      color: rgba(34, 211, 238, 0.85);
+      letter-spacing: 0.03em;
+    }
 
     /* Gallery */
     .gallery-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 20px; }
@@ -233,7 +240,7 @@
     .blog-list { display: flex; flex-direction: column; }
     .blog-item {
       display: grid;
-      grid-template-columns: 100px 90px 1fr auto;
+      grid-template-columns: 100px 96px 1fr auto;
       gap: 16px;
       align-items: baseline;
       padding: 18px 0;
@@ -345,9 +352,10 @@
           <span class="roi-corner roi-bl"></span>
           <span class="roi-corner roi-br"></span>
           <div class="spec-title hud-tag">// CALIBRATION_SPEC</div>
+          <div class="spec-row"><span class="spec-key">EXPERIENCE</span><span class="spec-val">10+ yrs (Rivian · Tesla · Honda)</span></div>
+          <div class="spec-row"><span class="spec-key">CREDENTIAL</span><span class="spec-val">CVP-Advanced (A3)</span></div>
           <div class="spec-row"><span class="spec-key">DOMAIN</span><span class="spec-val">Machine Vision · AI</span></div>
-          <div class="spec-row"><span class="spec-key">PLATFORM</span><span class="spec-val">2D · 3D Laser · PLC</span></div>
-          <div class="spec-row"><span class="spec-key">DEGREE</span><span class="spec-val">OMSCS (AI) · Sp. 2027</span></div>
+          <div class="spec-row"><span class="spec-key">DEGREE</span><span class="spec-val">OMSCS (AI) · 4.0 GPA · Sp. 2027</span></div>
           <div class="spec-row"><span class="spec-key">LOCATION</span><span class="spec-val">Fremont, CA</span></div>
         </div>
       </div>
@@ -365,23 +373,38 @@
           </td>
         </tr>
         <tr>
-          <td class="pipe-date">PRIOR–2022</td>
+          <td class="pipe-date">2017–2022</td>
           <td>
             <div class="pipe-org">Tesla</div>
-            <div class="pipe-role">Senior Engineer, Vision — Cell Position Mapping &amp; inline laser ablation (Model 3/Y)</div>
+            <div class="pipe-role">Senior Manufacturing Controls Development Engineer — Model 3/Y Module Manufacturing (USA, China, Germany)</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="pipe-date">2016–2017</td>
+          <td>
+            <div class="pipe-org">Honda of Canada Manufacturing</div>
+            <div class="pipe-role">Mechatronics Engineer — Equipment Design Group (CR-V launch)</div>
           </td>
         </tr>
         <tr>
           <td class="pipe-date">EXP. SP 2027</td>
           <td>
             <div class="pipe-org">Georgia Tech (OMSCS)</div>
-            <div class="pipe-role">M.S. in Computer Science — Specialization in Artificial Intelligence</div>
+            <div class="pipe-role">M.S. in Computer Science — Specialization in Artificial Intelligence (4.0 GPA)</div>
+          </td>
+        </tr>
+        <tr>
+          <td class="pipe-date">2016</td>
+          <td>
+            <div class="pipe-org">McMaster University</div>
+            <div class="pipe-role">B.Eng. &amp; Mgmt., Mechatronics Engineering — Summa Cum Laude</div>
           </td>
         </tr>
       </table>
       <p class="bio-text">
         I work at the intersection of optics, controls engineering, and applied AI—designing vision systems that hold up on high-speed manufacturing lines. Outside of work and coursework, I use this space to share notes on engineering, photography, and whatever I'm learning next.
       </p>
+      <div class="stack-line hud-tag">HALCON · OpenCV · PyTorch · TwinCAT · 3D Laser Profiling</div>
     </section>
 
     <!-- Gallery -->
@@ -422,19 +445,19 @@
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.12</span>
           <span class="blog-tag hud-tag">VISION</span>
-          <span class="blog-title">Why lighting geometry beats model tuning on the factory floor</span>
+          <span class="blog-title">Why lighting geometry &amp; DOE beat model tuning on the factory floor</span>
           <span class="blog-arrow">-&gt;</span>
         </a>
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.11</span>
-          <span class="blog-tag hud-tag">OMSCS</span>
-          <span class="blog-title">Reflections from Georgia Tech's AI specialization track</span>
+          <span class="blog-tag hud-tag">SYSTEMS</span>
+          <span class="blog-title">Replacing off-the-shelf vision stacks with an in-house platform (lessons from RivVision)</span>
           <span class="blog-arrow">-&gt;</span>
         </a>
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.10</span>
-          <span class="blog-tag hud-tag">LIFE</span>
-          <span class="blog-title">Building a quiet corner on the internet to think out loud</span>
+          <span class="blog-tag hud-tag">OMSCS</span>
+          <span class="blog-title">Balancing a 4.0 in Georgia Tech's AI track with factory launches</span>
           <span class="blog-arrow">-&gt;</span>
         </a>
       </div>
