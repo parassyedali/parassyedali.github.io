@@ -1,0 +1,714 @@
+<!DOCTYPE html>
+<html lang="en" data-overlay="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Why I Check Lighting Before Touching a Model | Paras Syed Ali</title>
+  <meta name="description" content="A practical field note on why solving contrast, lighting geometry, and ambient variability at the sensor beats tuning neural networks on noisy industrial images." />
+  <link rel="canonical" href="https://parassyedali.com/logs/lighting-before-models.html" />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <link rel="alternate" type="application/rss+xml" title="Paras Syed Ali Field Notes" href="https://parassyedali.com/feed.xml" />
+
+  <!-- Open Graph / LinkedIn / iMessage -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Paras Syed Ali" />
+  <meta property="og:url" content="https://parassyedali.com/logs/lighting-before-models.html" />
+  <meta property="og:title" content="Why I Check Lighting Before Touching a Model" />
+  <meta property="og:description" content="A practical field note on why solving contrast, lighting geometry, and ambient variability at the sensor beats tuning neural networks on noisy industrial images." />
+  <meta property="og:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+  <meta property="article:published_time" content="2026-12-17T00:00:00-06:00" />
+  <meta property="article:author" content="Paras Syed Ali" />
+  <meta property="article:section" content="OPTICS / AI" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Why I Check Lighting Before Touching a Model" />
+  <meta name="twitter:description" content="A practical field note on why solving contrast, lighting geometry, and ambient variability at the sensor beats tuning neural networks on noisy industrial images." />
+  <meta name="twitter:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta name="twitter:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Why I Check Lighting Before Touching a Model",
+    "description": "A practical field note on why solving contrast, lighting geometry, and ambient variability at the sensor beats tuning neural networks on noisy industrial images.",
+    "image": "https://parassyedali.com/og-preview.jpg",
+    "datePublished": "2026-12-17",
+    "dateModified": "2026-12-17",
+    "articleSection": "OPTICS / AI",
+    "author": {
+      "@type": "Person",
+      "name": "Paras Syed Ali",
+      "url": "https://parassyedali.com/"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Paras Syed Ali",
+      "url": "https://parassyedali.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://parassyedali.com/logs/lighting-before-models.html"
+    }
+  }
+  </script>
+
+  <script>
+    try {
+      const saved = localStorage.getItem('hud-overlay');
+      if (saved === 'off' || saved === 'on') {
+        document.documentElement.setAttribute('data-overlay', saved);
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080B10;
+      --surface: #0F141D;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.1);
+      --amber: #F59E0B;
+      --green: #10B981;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body { line-height: 1.65; overflow-x: clip; position: relative; min-height: 100vh; }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 1000;
+      background: var(--accent);
+      color: #041216;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      left: 16px;
+    }
+
+    /* Keyboard Focus Rings */
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    /* Background Optical Calibration Grid */
+    .calibration-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px, 128px 128px, 128px 128px;
+      transition: opacity 0.25s ease;
+    }
+
+    html[data-overlay="off"] .calibration-grid,
+    html[data-overlay="off"] .roi-corner,
+    html[data-overlay="off"] #cursor-hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html[data-overlay="off"] .hud-prefix {
+      display: none !important;
+    }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    /* ROI Corner Brackets */
+    .roi-box { position: relative; background: var(--surface); border: 1px solid var(--border); padding: 28px; }
+    .roi-corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+    .roi-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .roi-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .roi-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .roi-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 11, 16, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: 10px 0;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      order: 1;
+      margin-right: auto;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      order: 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    #overlay-toggle {
+      order: 3;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 4px;
+      padding: 6px 10px;
+      min-height: 32px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay-toggle:hover { background: rgba(34, 211, 238, 0.18); }
+    html[data-overlay="off"] #overlay-toggle {
+      color: var(--muted);
+      background: transparent;
+      border-color: rgba(156, 163, 175, 0.3);
+    }
+    .toggle-label-short { display: none; }
+
+    /* Article Layout */
+    main { padding: 48px 0 64px; }
+    .article-shell {
+      max-width: 740px;
+      margin: 0 auto;
+    }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 24px;
+      min-height: 36px;
+      transition: color 0.2s ease;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .article-header {
+      margin-bottom: 40px;
+    }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .blog-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    h1 {
+      font-size: clamp(1.7rem, 4.4vw, 2.35rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .article-lead {
+      color: var(--muted);
+      font-size: clamp(0.96rem, 2.2vw, 1.04rem);
+      line-height: 1.6;
+    }
+
+    /* Prose */
+    .article-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .article-body h2 {
+      font-size: clamp(1.18rem, 2.6vw, 1.38rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-top: 20px;
+      padding-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .article-body p {
+      color: #D1D5DB;
+      font-size: 0.99rem;
+      line-height: 1.72;
+    }
+    .article-body ul,
+    .article-body ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #D1D5DB;
+      font-size: 0.97rem;
+      line-height: 1.65;
+    }
+    .article-body li strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
+    /* Geometry Reference Grid */
+    .geometry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 14px;
+      margin: 6px 0;
+    }
+    .geo-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 16px;
+      border-radius: 2px;
+    }
+    .geo-name {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      margin-bottom: 6px;
+    }
+    .geo-card p {
+      font-size: 0.9rem;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    /* 3-Step Sanity Check Callout */
+    .checklist-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 20px 22px;
+      margin: 6px 0;
+    }
+    .checklist-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+    .checklist-box ol {
+      padding-left: 18px;
+      gap: 12px;
+    }
+
+    /* Article Footer */
+    .article-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .article-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .article-footer a:hover { text-decoration: underline; }
+
+    /* Site Footer */
+    footer {
+      padding: 36px 0 60px;
+      border-top: 1px solid var(--border);
+    }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    /* Bottom-right Cursor HUD */
+    #cursor-hud {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 999;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(34, 211, 238, 0.8);
+      background: rgba(8, 11, 16, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 10px;
+      border-radius: 4px;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (hover: none), (pointer: coarse) {
+      #cursor-hud { display: none; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      main { padding: 28px 0 48px; }
+
+      nav { gap: 8px 12px; padding: 8px 0 6px; }
+      .brand { order: 1; font-size: 0.82rem; min-height: 44px; }
+      #overlay-toggle {
+        order: 2;
+        min-height: 44px;
+        padding: 6px 10px;
+        font-size: 0.68rem;
+      }
+      .toggle-label-full { display: none; }
+      .toggle-label-short { display: inline; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        padding-top: 2px;
+      }
+      .nav-links a { font-size: 0.72rem; padding: 0 3px; min-height: 44px; }
+
+      .roi-box { padding: 20px; }
+      .geometry-grid { grid-template-columns: 1fr; gap: 12px; }
+      .checklist-box { padding: 16px 18px; }
+      .article-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+      footer { padding: 28px 0 44px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      #cursor-hud { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="calibration-grid" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <nav aria-label="Primary">
+        <a href="/" class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><span class="hud-prefix" aria-hidden="true">// </span>PARAS_SYED_ALI</span>
+        </a>
+        <button id="overlay-toggle" type="button" aria-label="Toggle HUD overlay" aria-pressed="true">[ <span class="toggle-label-full">OVERLAY</span><span class="toggle-label-short">HUD</span>: <span id="overlay-state">ON</span> ]</button>
+        <div class="nav-links">
+          <a href="/#about">About</a>
+          <a href="/#gallery">Frames</a>
+          <a href="/#blog">Logs</a>
+          <a href="/#contact">Contact</a>
+          <a href="/feed.xml" title="RSS Feed">RSS</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <article class="article-shell">
+      <a href="/#blog" class="back-link">&larr; Back to Field Notes</a>
+
+      <div class="roi-box article-header">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="article-meta">
+          <span class="blog-tag hud-tag">OPTICS / AI</span>
+          <time datetime="2026-12-17">Dec 2026</time>
+          <span aria-hidden="true">/</span>
+          <span>~3 min read</span>
+        </div>
+        <h1>Why I Check Lighting Before Touching a Model</h1>
+        <p class="article-lead">
+          When a vision system starts missing defects or throwing false calls, the default reflex is to pull a bigger backbone or collect another round of labels. Most of the time, the problem happened before a single pixel hit memory.
+        </p>
+      </div>
+
+      <div class="article-body">
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">01</span> Physics beats clever architectures</h2>
+        <p>
+          A neural network can only work with the signal-to-noise ratio delivered by the camera. If a surface scratch sits inside a blown-out glare patch, or a dark seam blends into a shadowed background, no loss function or data augmentation recovers the missing photons. You end up paying compute and engineering time to force a model to guess at weak contrast.
+        </p>
+        <p>
+          In industrial vision, image formation is part of the model. If the feature you care about separates cleanly in raw pixel intensity, even a modest model converges faster and generalizes better. When contrast is poor at the sensor, you are stacking statistical band-aids on top of an optical failure.
+        </p>
+
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">02</span> Match the lighting geometry to the surface</h2>
+        <p>
+          Turning brightness up is not lighting design. Angle, diffusion, and wavelength determine whether a defect pops out or disappears. Picking the wrong geometry makes normal surface variation look louder than the actual defect.
+        </p>
+
+        <div class="geometry-grid">
+          <div class="geo-card">
+            <div class="geo-name">Brightfield</div>
+            <p>Broad, direct illumination aimed into the camera's reflection path. Good for flat, matte features and printed marks where color or albedo carries the contrast.</p>
+          </div>
+          <div class="geo-card">
+            <div class="geo-name">Darkfield</div>
+            <p>Low-angle grazing light that bounces away from the lens on flat surfaces and scatters upward from edges, scratches, dust, or raised defects.</p>
+          </div>
+          <div class="geo-card">
+            <div class="geo-name">Coaxial</div>
+            <p>Light injected down the optical axis through a beam splitter. Useful for specular, flat, or recessed surfaces where standard angled bars create uneven glare.</p>
+          </div>
+          <div class="geo-card">
+            <div class="geo-name">Backlight</div>
+            <p>Illumination placed behind the part to produce a high-contrast silhouette. Strongest for dimensional checks, hole presence, and outer edge geometry.</p>
+          </div>
+        </div>
+
+        <p>
+          Just as important is controlling what you do not want in the frame. Ambient shop light shifts across shifts, bay doors, and ceiling fixtures. Physical shrouding, short exposure times with overdriven strobes, and narrow bandpass filters matched to the LED wavelength keep the image repeatable from morning to night. For shiny metals or plastics, cross-polarizers can knock down specular hot spots that otherwise swallow local detail.
+        </p>
+
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">03</span> Deterministic lighting pays off after launch</h2>
+        <p>
+          Good optics do more than bump an offline validation score. They compress the entire lifecycle cost of a vision station:
+        </p>
+        <ul>
+          <li><strong>Less labeling work:</strong> When defects stand out clearly, human labelers agree with each other more often, and you need fewer training frames to cover the real distribution.</li>
+          <li><strong>Cleaner edge cases:</strong> Instead of retraining every time a part finishes slightly brighter or duller, controlled illumination keeps background variance tight so anomalies stay outliers.</li>
+          <li><strong>Lower long-term drift:</strong> A model tuned on ambient quirks breaks silently when a bulb changes or a fixture moves. A locked-down optical setup behaves the same way months later, and makes troubleshooting straightforward when something does shift.</li>
+        </ul>
+
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">04</span> A 3-step sanity check before opening a notebook</h2>
+        <p>
+          Before exporting a dataset or writing training code, I run a fast check on raw frames straight from the sensor:
+        </p>
+
+        <div class="checklist-box">
+          <div class="checklist-label">Pre-Training Optical Check</div>
+          <ol>
+            <li><strong>Check the histogram and saturation.</strong> Confirm key features are not clipped at 0 or 255 and use enough dynamic range to survive slight part-to-part shifts in reflectance.</li>
+            <li><strong>Test the worst-case surface and ambient light.</strong> Grab the glossiest, dullest, and dirtiest parts available, then capture frames with overhead lights on and off (or bay doors open). If the image swings wildly, fix shrouding, filtering, or strobing first.</li>
+            <li><strong>Ask if a classic tool works once lit cleanly.</strong> Try a simple threshold, blob filter, or edge caliper on the lit image. If it gets close, your optics are doing real work. If you still want a learned model for messy variation, it now starts from a much stronger signal.</li>
+          </ol>
+        </div>
+
+        <p>
+          Models still have their place. Complex textures, variable assemblies, and subtle cosmetic calls often need learned features. I just want the hardware to handle every easy separation first, so the model spends its capacity on the genuinely hard part of the problem.
+        </p>
+      </div>
+
+      <div class="article-footer">
+        <a href="/#blog">&larr; Back to Field Notes</a>
+        <span>Have thoughts or a lighting puzzle? <a href="/#contact">Send a note</a>.</span>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span>&copy; 2026 PARAS SYED ALI</span>
+        <div class="footer-links">
+          <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN &#8599;</a>
+          <a href="/#contact">CONTACT</a>
+          <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB &#8599;</a>
+          <a href="/feed.xml">RSS &#8599;</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cursor-hud" aria-hidden="true">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const toggleBtn = document.getElementById('overlay-toggle');
+      const stateText = document.getElementById('overlay-state');
+      const hud = document.getElementById('cursor-hud');
+
+      const applyOverlay = (mode) => {
+        const isOn = mode !== 'off';
+        html.setAttribute('data-overlay', isOn ? 'on' : 'off');
+        stateText.textContent = isOn ? 'ON' : 'OFF';
+        toggleBtn.setAttribute('aria-pressed', String(isOn));
+      };
+
+      let initial = html.getAttribute('data-overlay') || 'on';
+      try {
+        const saved = localStorage.getItem('hud-overlay');
+        if (saved === 'on' || saved === 'off') initial = saved;
+      } catch (e) {}
+      applyOverlay(initial);
+
+      toggleBtn.addEventListener('click', () => {
+        const next = html.getAttribute('data-overlay') === 'on' ? 'off' : 'on';
+        applyOverlay(next);
+        try {
+          localStorage.setItem('hud-overlay', next);
+        } catch (e) {}
+      });
+
+      let mx = 0, my = 0;
+      let maxScroll = 1;
+      let rafPending = false;
+      const pad = (n, len) => String(Math.max(0, Math.round(n))).padStart(len, '0');
+
+      const updateMaxScroll = () => {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      };
+
+      const renderHud = () => {
+        rafPending = false;
+        const z = (window.scrollY / maxScroll) * 100;
+        hud.textContent = `X: ${pad(mx, 4)}  Y: ${pad(my, 4)}  Z: ${pad(z, 2)}%`;
+      };
+
+      const scheduleRender = () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(renderHud);
+        }
+      };
+
+      window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
+      window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
+      window.addEventListener('scroll', scheduleRender, { passive: true });
+
+      updateMaxScroll();
+      renderHud();
+    })();
+  </script>
+</body>
+</html>
