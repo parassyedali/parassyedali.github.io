@@ -362,7 +362,7 @@
     .blog-list { display: flex; flex-direction: column; }
     .blog-item {
       display: grid;
-      grid-template-columns: 100px 96px 1fr auto;
+      grid-template-columns: 100px 108px 1fr auto;
       gap: 16px;
       align-items: baseline;
       padding: 18px 8px;
@@ -385,6 +385,7 @@
       border-radius: 3px;
       text-align: center;
       width: fit-content;
+      white-space: nowrap;
     }
     .blog-title { font-weight: 500; transition: color 0.2s; }
     .blog-arrow { font-family: var(--mono); color: var(--muted); }
@@ -674,7 +675,7 @@
           <span class="pipe-date">EXP. SP 2027</span>
           <div>
             <div class="pipe-org">Georgia Tech (OMSCS)</div>
-            <div class="pipe-role">M.S. in Computer Science — Specialization in Artificial Intelligence (4.0 GPA)</div>
+            <div class="pipe-role">M.S. in Computer Science — Specialization in Artificial Intelligence</div>
           </div>
         </li>
         <li>
@@ -726,6 +727,12 @@
     <section id="blog">
       <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>03. Field Notes &amp; Logs</h2>
       <div class="blog-list">
+        <a href="/logs/lighting-before-models.html" class="blog-item">
+          <span class="blog-date">Dec 2026</span>
+          <span class="blog-tag hud-tag">OPTICS / AI</span>
+          <span class="blog-title">Why I Check Lighting Before Touching a Model</span>
+          <span class="blog-arrow" aria-hidden="true">-&gt;</span>
+        </a>
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.12</span>
           <span class="blog-tag hud-tag">VISION</span>
