@@ -475,8 +475,7 @@
     }
     .contact-status[data-state="sending"] { color: var(--muted); }
     .contact-status[data-state="success"] { color: var(--green); }
-    .contact-status[data-state="error"],
-    .contact-status[data-state="unconfigured"] { color: var(--amber); }
+    .contact-status[data-state="error"] { color: var(--amber); }
 
     /* Footer */
     footer { padding: 40px 0 64px; }
@@ -758,7 +757,7 @@
         <p class="contact-intro">
           For machine vision inquiries, engineering collaboration, or questions about anything here, send a note below.
         </p>
-        <form id="contact-form" class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+        <form id="contact-form" class="contact-form" action="https://formspree.io/f/mvkrqywy" method="POST">
           <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
           <div class="form-row">
             <div class="field">
@@ -874,10 +873,6 @@
         contactForm.addEventListener('submit', async (e) => {
           e.preventDefault();
           const endpoint = contactForm.getAttribute('action') || '';
-          if (endpoint.includes('YOUR_FORM_ID')) {
-            setStatus('unconfigured', 'Contact form endpoint not configured yet. Replace YOUR_FORM_ID with your Formspree ID to enable submissions.');
-            return;
-          }
 
           contactSubmit.disabled = true;
           setStatus('sending', 'Sending message...');
