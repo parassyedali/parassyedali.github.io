@@ -3,22 +3,67 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Paras Syed Ali — Machine Vision, Robotics & AI</title>
-  <meta name="description" content="Staff Automation Controls Engineer building industrial machine vision systems. Completing an M.S. in CS (AI) at Georgia Tech." />
+  <title>Paras Syed Ali — Machine Vision, AI & Automation</title>
+  <meta name="description" content="Staff Automation Controls Engineer building industrial machine vision systems. Completing an M.S. in Computer Science (AI) at Georgia Tech." />
+  <link rel="canonical" href="https://parassyedali.com/" />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
   <link rel="alternate" type="application/rss+xml" title="Paras Syed Ali — Field Notes" href="https://parassyedali.com/feed.xml" />
 
   <!-- Open Graph / LinkedIn / iMessage -->
   <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Paras Syed Ali" />
   <meta property="og:url" content="https://parassyedali.com/" />
-  <meta property="og:title" content="Paras Syed Ali — Machine Vision, Robotics & AI" />
-  <meta property="og:description" content="Staff Automation Controls Engineer building industrial machine vision systems. M.S. CS (AI) candidate at Georgia Tech." />
-  <meta property="og:image" content="https://parassyedali.com/og-preview.png" />
+  <meta property="og:title" content="Paras Syed Ali — Machine Vision, AI & Automation" />
+  <meta property="og:description" content="Staff Automation Controls Engineer building industrial machine vision systems. Completing an M.S. in Computer Science (AI) at Georgia Tech." />
+  <meta property="og:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Paras Syed Ali — Machine Vision, Robotics & AI on a dark optical calibration grid" />
 
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
-  <meta name="twitter:title" content="Paras Syed Ali — Machine Vision, Robotics & AI" />
-  <meta name="twitter:description" content="Staff Automation Controls Engineer building industrial machine vision systems. M.S. CS (AI) candidate at Georgia Tech." />
-  <meta name="twitter:image" content="https://parassyedali.com/og-preview.png" />
+  <meta name="twitter:title" content="Paras Syed Ali — Machine Vision, AI & Automation" />
+  <meta name="twitter:description" content="Staff Automation Controls Engineer building industrial machine vision systems. Completing an M.S. in Computer Science (AI) at Georgia Tech." />
+  <meta name="twitter:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta name="twitter:image:alt" content="Paras Syed Ali — Machine Vision, Robotics & AI on a dark optical calibration grid" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    "name": "Paras Syed Ali",
+    "url": "https://parassyedali.com/",
+    "jobTitle": "Staff Automation Controls Engineer",
+    "description": "Staff Automation Controls Engineer building industrial machine vision systems. Completing an M.S. in Computer Science (AI) at Georgia Tech.",
+    "worksFor": {
+      "@type": "Organization",
+      "name": "Rivian"
+    },
+    "alumniOf": [
+      {
+        "@type": "CollegeOrUniversity",
+        "name": "Georgia Institute of Technology"
+      },
+      {
+        "@type": "CollegeOrUniversity",
+        "name": "McMaster University"
+      }
+    ],
+    "address": {
+      "@type": "PostalAddress",
+      "addressLocality": "Fremont",
+      "addressRegion": "CA",
+      "addressCountry": "US"
+    },
+    "sameAs": [
+      "https://www.linkedin.com/in/aliparas",
+      "https://github.com/parassyedali"
+    ]
+  }
+  </script>
 
   <script>
     try {
@@ -344,6 +389,95 @@
     .blog-title { font-weight: 500; transition: color 0.2s; }
     .blog-arrow { font-family: var(--mono); color: var(--muted); }
 
+    /* Contact Form */
+    .contact-intro {
+      color: var(--muted);
+      font-size: 0.96rem;
+      margin-bottom: 22px;
+      max-width: 560px;
+    }
+    .contact-form {
+      display: grid;
+      gap: 16px;
+    }
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+    .field label {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .field input,
+    .field textarea {
+      width: 100%;
+      background: #0A0E14;
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 11px 14px;
+      min-height: 44px;
+      font-family: var(--sans);
+      font-size: 0.94rem;
+      line-height: 1.5;
+      transition: border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+    .field textarea {
+      resize: vertical;
+      min-height: 128px;
+    }
+    .field input::placeholder,
+    .field textarea::placeholder {
+      color: rgba(156, 163, 175, 0.65);
+    }
+    .field input:focus-visible,
+    .field textarea:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 1px;
+      border-color: var(--accent);
+    }
+    .hp-field {
+      position: absolute;
+      left: -9999px;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      pointer-events: none;
+    }
+    .form-actions {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+      margin-top: 4px;
+    }
+    .form-actions button[type="submit"] {
+      cursor: pointer;
+    }
+    .form-actions button[type="submit"]:disabled {
+      opacity: 0.6;
+      cursor: wait;
+    }
+    .contact-status {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      min-height: 1.2em;
+    }
+    .contact-status[data-state="sending"] { color: var(--muted); }
+    .contact-status[data-state="success"] { color: var(--green); }
+    .contact-status[data-state="error"],
+    .contact-status[data-state="unconfigured"] { color: var(--amber); }
+
     /* Footer */
     footer { padding: 40px 0 64px; }
     .footer-inner {
@@ -416,7 +550,7 @@
         border-top: 1px solid var(--border);
         padding-top: 2px;
       }
-      .nav-links a { font-size: 0.75rem; padding: 0 6px; min-height: 44px; }
+      .nav-links a { font-size: 0.72rem; padding: 0 3px; min-height: 44px; }
 
       /* Hero & Spec Card */
       .hero-grid { grid-template-columns: 1fr; gap: 28px; padding: 8px 0; }
@@ -436,6 +570,10 @@
       .gallery-grid { grid-template-columns: 1fr; gap: 16px; }
       .blog-item { grid-template-columns: 1fr; gap: 6px; padding: 16px 8px; }
       .blog-arrow { display: none; }
+
+      /* Contact Form */
+      .form-row { grid-template-columns: 1fr; }
+      .form-actions button[type="submit"] { width: 100%; }
 
       /* Buttons & Footer */
       .btn-row { flex-direction: column; }
@@ -470,6 +608,7 @@
           <a href="#about">About</a>
           <a href="#gallery">Frames</a>
           <a href="#blog">Logs</a>
+          <a href="#contact">Contact</a>
           <a href="/feed.xml" title="RSS Feed">RSS</a>
         </div>
       </nav>
@@ -500,8 +639,8 @@
           <div class="spec-title hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>CALIBRATION_SPEC</div>
           <div class="spec-row"><span class="spec-key">EXPERIENCE</span><span class="spec-val">10+ yrs (Rivian · Tesla · Honda)</span></div>
           <div class="spec-row"><span class="spec-key">CREDENTIAL</span><span class="spec-val">CVP-Advanced (A3)</span></div>
-          <div class="spec-row"><span class="spec-key">DOMAIN</span><span class="spec-val">Machine Vision · AI</span></div>
-          <div class="spec-row"><span class="spec-key">DEGREE</span><span class="spec-val">OMSCS (AI) · 4.0 GPA · Sp. 2027</span></div>
+          <div class="spec-row"><span class="spec-key">DOMAIN</span><span class="spec-val">Machine Vision · AI · Automation</span></div>
+          <div class="spec-row"><span class="spec-key">DEGREE</span><span class="spec-val">OMSCS (AI) · Sp. 2027</span></div>
           <div class="spec-row"><span class="spec-key">LOCATION</span><span class="spec-val">Fremont, CA</span></div>
         </div>
       </div>
@@ -550,7 +689,7 @@
       <p class="bio-text">
         I work at the intersection of optics, controls engineering, and applied AI—designing vision systems that hold up on high-speed manufacturing lines. Outside of work and coursework, I use this space to share notes on engineering, photography, and whatever I'm learning next.
       </p>
-      <div class="stack-line hud-tag">HALCON · OpenCV · PyTorch · TwinCAT · 3D Laser Profiling</div>
+      <div class="stack-line hud-tag">Optical metrology · In-house vision platforms · Edge &amp; production AI</div>
     </section>
 
     <!-- Gallery -->
@@ -608,6 +747,44 @@
         </a>
       </div>
     </section>
+    <!-- Contact -->
+    <section id="contact">
+      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>04. Contact</h2>
+      <div class="roi-box">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <p class="contact-intro">
+          For machine vision inquiries, engineering collaboration, or questions about anything here, send a note below.
+        </p>
+        <form id="contact-form" class="contact-form" action="https://formspree.io/f/YOUR_FORM_ID" method="POST">
+          <input type="text" name="_gotcha" class="hp-field" tabindex="-1" autocomplete="off" aria-hidden="true" />
+          <div class="form-row">
+            <div class="field">
+              <label for="contact-name">Name</label>
+              <input id="contact-name" name="name" type="text" required autocomplete="name" placeholder="Your name" />
+            </div>
+            <div class="field">
+              <label for="contact-email">Email</label>
+              <input id="contact-email" name="email" type="email" required autocomplete="email" placeholder="you@example.com" />
+            </div>
+          </div>
+          <div class="field">
+            <label for="contact-subject">Subject</label>
+            <input id="contact-subject" name="subject" type="text" required placeholder="What's this about?" />
+          </div>
+          <div class="field">
+            <label for="contact-message">Message</label>
+            <textarea id="contact-message" name="message" rows="5" required placeholder="Write your message..."></textarea>
+          </div>
+          <div class="form-actions">
+            <button type="submit" id="contact-submit" class="btn btn-primary">Send Message</button>
+            <div id="contact-status" class="contact-status" role="status" aria-live="polite"></div>
+          </div>
+        </form>
+      </div>
+    </section>
   </main>
 
   <footer>
@@ -616,6 +793,7 @@
         <span>© 2026 PARAS SYED ALI</span>
         <div class="footer-links">
           <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN ↗</a>
+          <a href="#contact">CONTACT</a>
           <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB ↗</a>
           <a href="/feed.xml">RSS ↗</a>
         </div>
@@ -681,6 +859,56 @@
       window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
       window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
       window.addEventListener('scroll', scheduleRender, { passive: true });
+
+      // Progressive-enhancement Contact Form Handler (Formspree)
+      const contactForm = document.getElementById('contact-form');
+      const contactSubmit = document.getElementById('contact-submit');
+      const contactStatus = document.getElementById('contact-status');
+
+      if (contactForm && contactSubmit && contactStatus) {
+        const setStatus = (state, message) => {
+          contactStatus.setAttribute('data-state', state);
+          contactStatus.textContent = message;
+        };
+
+        contactForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          const endpoint = contactForm.getAttribute('action') || '';
+          if (endpoint.includes('YOUR_FORM_ID')) {
+            setStatus('unconfigured', 'Contact form endpoint not configured yet. Replace YOUR_FORM_ID with your Formspree ID to enable submissions.');
+            return;
+          }
+
+          contactSubmit.disabled = true;
+          setStatus('sending', 'Sending message...');
+
+          try {
+            const response = await fetch(endpoint, {
+              method: 'POST',
+              body: new FormData(contactForm),
+              headers: { Accept: 'application/json' },
+            });
+
+            if (response.ok) {
+              contactForm.reset();
+              setStatus('success', 'Message sent — thanks for reaching out.');
+            } else {
+              let detail = "Couldn't send right now. Please try again in a moment.";
+              try {
+                const payload = await response.json();
+                if (payload && Array.isArray(payload.errors) && payload.errors.length > 0) {
+                  detail = payload.errors.map((err) => err.message).join(' ');
+                }
+              } catch (parseErr) {}
+              setStatus('error', detail);
+            }
+          } catch (err) {
+            setStatus('error', "Network error — couldn't send your message. Please try again.");
+          } finally {
+            contactSubmit.disabled = false;
+          }
+        });
+      }
 
       updateMaxScroll();
       renderHud();
