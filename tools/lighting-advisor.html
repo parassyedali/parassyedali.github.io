@@ -83,7 +83,8 @@
 
     a:focus-visible,
     button:focus-visible,
-    input:focus-visible {
+    input:focus-visible,
+    select:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
       border-radius: 3px;
@@ -328,6 +329,49 @@
       margin-bottom: 14px;
     }
     .feature-input::placeholder { color: rgba(156, 163, 175, 0.65); }
+
+    .badge-privacy.is-proxy {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border-color: rgba(245, 158, 11, 0.32);
+    }
+
+    .model-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .model-select {
+      flex: 1;
+      min-width: 0;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 9px 10px;
+      min-height: 40px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+    .run-critique-btn {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      font-weight: 500;
+      color: #041216;
+      background: var(--accent);
+      border: 1px solid var(--accent);
+      border-radius: 4px;
+      padding: 9px 14px;
+      min-height: 40px;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 0.15s ease;
+    }
+    .run-critique-btn:hover { background: #67E8F9; }
+    .run-critique-btn:disabled { opacity: 0.6; cursor: wait; }
+    .run-critique-btn[hidden] { display: none; }
 
     .sample-row {
       display: flex;
@@ -661,7 +705,7 @@
       <span class="roi-corner roi-bl" aria-hidden="true"></span>
       <span class="roi-corner roi-br" aria-hidden="true"></span>
       <div class="tool-meta">
-        <span class="badge-privacy">LOCAL PROCESSING · Images never leave your browser</span>
+        <span class="badge-privacy" id="privacy-badge">LOCAL PROCESSING · Images never leave your browser</span>
         <span class="badge-tag hud-tag">OPTICS / TOOL</span>
       </div>
       <h1>Lighting &amp; Optical Readiness Advisor</h1>
@@ -686,6 +730,17 @@
         </div>
 
         <div>
+          <label for="model-select" class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Analysis Engine</label>
+          <div class="model-row">
+            <select id="model-select" class="model-select" aria-label="Select analysis model">
+              <option value="local">Local Metrics Only (default · private)</option>
+              <option value="gemini-2.5-flash">Gemini 2.5 Flash (fast)</option>
+              <option value="gemini-2.5-pro">Gemini 2.5 Pro (deep reasoning)</option>
+              <option value="qwen2.5-vl">Qwen2.5-VL (open-weight)</option>
+              <option value="llama-vision">Llama Vision (open-weight)</option>
+            </select>
+            <button type="button" id="run-critique-btn" class="run-critique-btn" hidden>Run Critique</button>
+          </div>
           <label for="feature-input" class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Target Feature / Defect (optional)</label>
           <input id="feature-input" class="feature-input" type="text" placeholder="e.g., scratches on brushed aluminum, printed date code" />
           <span class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Try a Synthetic Sample</span>
@@ -873,12 +928,17 @@
       const dropZone = document.getElementById('drop-zone');
       const fileInput = document.getElementById('file-input');
       const featureInput = document.getElementById('feature-input');
+      const modelSelect = document.getElementById('model-select');
+      const runCritiqueBtn = document.getElementById('run-critique-btn');
+      const privacyBadge = document.getElementById('privacy-badge');
       const btnClean = document.getElementById('btn-clean');
       const btnClip = document.getElementById('btn-clip');
       const sampleButtons = Array.from(document.querySelectorAll('.sample-btn'));
 
       let cleanImageData = null;
       let latestMetrics = null;
+      let latestSourceCanvas = null;
+      let activeVlmController = null;
       let viewMode = 'clean';
 
       // Build deterministic synthetic sample images on offscreen Canvas
@@ -1283,6 +1343,7 @@
 
         cleanImageData = offCtx.getImageData(0, 0, w, h);
         latestMetrics = computeMetrics(cleanImageData);
+        latestSourceCanvas = off;
 
         document.getElementById('frame-label').innerHTML = `<span class="hud-prefix" aria-hidden="true">// </span>${labelText}`;
         renderPreview();
@@ -1290,9 +1351,101 @@
         renderMetricsAndReport(latestMetrics);
         updateMaxScroll();
 
-        // Future optional VLM hook
-        if (VLM_ENDPOINT) {
-          document.getElementById('report-mode').textContent = 'Deterministic + VLM Hook Ready';
+        // Never auto-send images over the network; user explicitly opts in via Run Critique.
+        if (modelSelect.value !== 'local') {
+          document.getElementById('report-mode').textContent = 'Deterministic ready (click Run Critique)';
+        } else {
+          document.getElementById('report-mode').textContent = 'Deterministic Engine';
+        }
+      }
+
+      function applyVlmResult(data) {
+        if (!data || !Array.isArray(data.issues) || !data.issues.length) return;
+        const ul = document.getElementById('report-hurting');
+        ul.innerHTML = '';
+        data.issues.forEach((line) => {
+          const li = document.createElement('li');
+          li.textContent = String(line);
+          ul.appendChild(li);
+        });
+
+        const geomEl = document.getElementById('report-geometry');
+        geomEl.textContent = '';
+        const strong = document.createElement('strong');
+        strong.textContent = `${data.geometry || 'Recommended Geometry'}: `;
+        geomEl.appendChild(strong);
+        geomEl.appendChild(document.createTextNode(String(data.geometryReason || '')));
+
+        document.getElementById('report-cv').textContent = String(data.cvVsAi || '');
+        const label = data.modelLabel || data.model || 'VLM';
+        document.getElementById('report-mode').textContent = `Deterministic + ${label}`;
+      }
+
+      function syncModelUi() {
+        const isLocal = modelSelect.value === 'local';
+        runCritiqueBtn.hidden = isLocal;
+        privacyBadge.classList.toggle('is-proxy', !isLocal);
+        privacyBadge.textContent = isLocal
+          ? 'LOCAL PROCESSING · Images never leave your browser'
+          : 'SENDS TO VLM PROXY · Explicit opt-in via Run Critique';
+        if (isLocal) {
+          if (activeVlmController) activeVlmController.abort();
+          if (latestMetrics) renderMetricsAndReport(latestMetrics);
+          document.getElementById('report-mode').textContent = 'Deterministic Engine';
+        } else {
+          document.getElementById('report-mode').textContent = 'Deterministic ready (click Run Critique)';
+        }
+      }
+
+      async function requestVlmCritique(canvasEl, metrics) {
+        const selectedModel = modelSelect.value;
+        const modeEl = document.getElementById('report-mode');
+        if (selectedModel === 'local') return;
+        if (!VLM_ENDPOINT) {
+          modeEl.textContent = 'Local mode only (VLM_ENDPOINT not configured yet)';
+          return;
+        }
+        if (!canvasEl || !metrics) return;
+
+        if (activeVlmController) activeVlmController.abort();
+        activeVlmController = new AbortController();
+        runCritiqueBtn.disabled = true;
+        modeEl.textContent = `Running ${modelSelect.options[modelSelect.selectedIndex].text.split(' (')[0]}...`;
+
+        try {
+          const imageDataUrl = canvasEl.toDataURL('image/jpeg', 0.82);
+          const res = await fetch(VLM_ENDPOINT, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            signal: activeVlmController.signal,
+            body: JSON.stringify({
+              model: selectedModel,
+              image: imageDataUrl,
+              targetFeature: (featureInput.value || '').trim(),
+              metrics: {
+                mean: metrics.mean,
+                p2: metrics.p2,
+                p98: metrics.p98,
+                dynamicRange: metrics.dynamicRange,
+                clipPct: metrics.clipPct,
+                crushPct: metrics.crushPct,
+                qSpread: metrics.qSpread,
+                uniformity: metrics.uniformity,
+                rms: metrics.rms,
+              },
+            }),
+          });
+          const payload = await res.json().catch(() => ({}));
+          if (!res.ok) {
+            modeEl.textContent = payload.error ? `VLM unavailable: ${payload.error}` : `VLM HTTP ${res.status}`;
+            return;
+          }
+          applyVlmResult(payload);
+        } catch (err) {
+          if (err && err.name === 'AbortError') return;
+          modeEl.textContent = 'Deterministic Engine (VLM unreachable)';
+        } finally {
+          runCritiqueBtn.disabled = false;
         }
       }
 
@@ -1319,6 +1472,10 @@
       }
 
       // Wire events
+      modelSelect.addEventListener('change', syncModelUi);
+      runCritiqueBtn.addEventListener('click', () => requestVlmCritique(latestSourceCanvas, latestMetrics));
+      syncModelUi();
+
       sampleButtons.forEach((btn) => {
         btn.addEventListener('click', () => loadSample(btn.dataset.sample, btn));
       });
