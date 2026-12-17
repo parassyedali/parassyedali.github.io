@@ -1,0 +1,1375 @@
+```html
+<!DOCTYPE html>
+<html lang="en" data-overlay="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Lighting &amp; Optical Readiness Advisor | Paras Syed Ali</title>
+  <meta name="description" content="Client-side optical readiness tool: analyze exposure, clipping, uniformity, luminance histogram, and lighting geometry locally in your browser before training a vision model." />
+  <link rel="canonical" href="https://parassyedali.com/tools/lighting-advisor.html" />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <link rel="alternate" type="application/rss+xml" title="Paras Syed Ali Field Notes" href="https://parassyedali.com/feed.xml" />
+
+  <!-- Open Graph / LinkedIn / iMessage -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Paras Syed Ali" />
+  <meta property="og:url" content="https://parassyedali.com/tools/lighting-advisor.html" />
+  <meta property="og:title" content="Lighting &amp; Optical Readiness Advisor" />
+  <meta property="og:description" content="Analyze exposure, clipping, uniformity, and luminance histogram locally in your browser before training a vision model." />
+  <meta property="og:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Lighting &amp; Optical Readiness Advisor" />
+  <meta name="twitter:description" content="Analyze exposure, clipping, uniformity, and luminance histogram locally in your browser before training a vision model." />
+  <meta name="twitter:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta name="twitter:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+
+  <script>
+    try {
+      const saved = localStorage.getItem('hud-overlay');
+      if (saved === 'off' || saved === 'on') {
+        document.documentElement.setAttribute('data-overlay', saved);
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080B10;
+      --surface: #0F141D;
+      --surface-alt: #0A0E14;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.1);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body { line-height: 1.6; overflow-x: clip; position: relative; min-height: 100vh; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 1000;
+      background: var(--accent);
+      color: #041216;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible { left: 16px; }
+
+    a:focus-visible,
+    button:focus-visible,
+    input:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+      border-radius: 3px;
+    }
+
+    .calibration-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px, 128px 128px, 128px 128px;
+      transition: opacity 0.25s ease;
+    }
+
+    html[data-overlay="off"] .calibration-grid,
+    html[data-overlay="off"] .roi-corner,
+    html[data-overlay="off"] #cursor-hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html[data-overlay="off"] .hud-prefix { display: none !important; }
+
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .roi-box { position: relative; background: var(--surface); border: 1px solid var(--border); padding: 22px; }
+    .roi-corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+    .roi-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .roi-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .roi-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .roi-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    /* Header / Nav */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 11, 16, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: 10px 0;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      order: 1;
+      margin-right: auto;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      order: 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    #overlay-toggle {
+      order: 3;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 4px;
+      padding: 6px 10px;
+      min-height: 32px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay-toggle:hover { background: rgba(34, 211, 238, 0.18); }
+    html[data-overlay="off"] #overlay-toggle {
+      color: var(--muted);
+      background: transparent;
+      border-color: rgba(156, 163, 175, 0.3);
+    }
+    .toggle-label-short { display: none; }
+
+    /* Main */
+    main { padding: 36px 0 64px; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 18px;
+      min-height: 36px;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .tool-header { margin-bottom: 20px; }
+    .tool-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+    }
+    .badge-privacy {
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.3);
+      padding: 3px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+    .badge-tag {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.28);
+      padding: 3px 8px;
+      border-radius: 3px;
+      letter-spacing: 0.04em;
+    }
+    h1 {
+      font-size: clamp(1.6rem, 4vw, 2.2rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 8px;
+    }
+    .tool-lead {
+      color: var(--muted);
+      font-size: 0.95rem;
+      max-width: 720px;
+    }
+    .tool-lead a { color: var(--accent); text-decoration: none; }
+    .tool-lead a:hover { text-decoration: underline; }
+
+    /* Controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+    }
+    .drop-zone {
+      border: 1px dashed rgba(34, 211, 238, 0.45);
+      background: var(--surface-alt);
+      border-radius: 4px;
+      padding: 20px 16px;
+      text-align: center;
+      cursor: pointer;
+      transition: border-color 0.2s, background-color 0.2s;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 118px;
+    }
+    .drop-zone:hover,
+    .drop-zone.drag-over {
+      border-color: var(--accent);
+      background: rgba(34, 211, 238, 0.06);
+    }
+    .drop-title { font-family: var(--mono); font-size: 0.8rem; color: var(--text); }
+    .drop-sub { font-size: 0.78rem; color: var(--muted); }
+    #file-input { display: none; }
+
+    .field-label {
+      display: block;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+    .feature-input {
+      width: 100%;
+      background: var(--surface-alt);
+      color: var(--text);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 10px 12px;
+      min-height: 42px;
+      font-family: var(--sans);
+      font-size: 0.9rem;
+      margin-bottom: 14px;
+    }
+    .feature-input::placeholder { color: rgba(156, 163, 175, 0.65); }
+
+    .sample-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .sample-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--text);
+      background: var(--surface-alt);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      border-radius: 4px;
+      padding: 7px 10px;
+      min-height: 36px;
+      cursor: pointer;
+      transition: border-color 0.2s, color 0.2s, background-color 0.2s;
+    }
+    .sample-btn:hover,
+    .sample-btn.active {
+      border-color: var(--accent);
+      color: var(--accent);
+      background: var(--accent-soft);
+    }
+
+    /* Workspace */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+      margin-bottom: 20px;
+      align-items: start;
+    }
+    .panel-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .panel-title {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--accent);
+    }
+    .toggle-group { display: inline-flex; gap: 6px; }
+    .mode-btn {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 5px 9px;
+      min-height: 32px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .mode-btn.active {
+      color: #041216;
+      background: var(--accent);
+      border-color: var(--accent);
+      font-weight: 500;
+    }
+
+    .canvas-wrap {
+      background: #04060A;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 220px;
+    }
+    #preview-canvas {
+      max-width: 100%;
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .clip-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 14px;
+      margin-top: 10px;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--muted);
+    }
+    .swatch {
+      display: inline-block;
+      width: 9px;
+      height: 9px;
+      border-radius: 2px;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    #hist-canvas {
+      width: 100%;
+      height: 156px;
+      background: #04060A;
+      border: 1px solid var(--border);
+      border-radius: 2px;
+      display: block;
+      margin-bottom: 14px;
+    }
+
+    .metrics-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+    .metric-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      padding: 10px 12px;
+    }
+    .metric-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-bottom: 4px;
+    }
+    .metric-name {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .metric-status {
+      font-family: var(--mono);
+      font-size: 0.62rem;
+      padding: 1px 5px;
+      border-radius: 2px;
+      font-weight: 500;
+    }
+    .st-ok { color: var(--green); background: var(--green-soft); }
+    .st-warn { color: var(--amber); background: var(--amber-soft); }
+    .st-risk { color: #F87171; background: rgba(248, 113, 113, 0.14); }
+    .metric-val {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--text);
+      font-weight: 500;
+    }
+    .metric-hint {
+      font-family: var(--mono);
+      font-size: 0.64rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    /* Report */
+    .report-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .report-card {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-top: 2px solid var(--accent);
+      padding: 16px;
+      border-radius: 2px;
+    }
+    .report-card.amber { border-top-color: var(--amber); }
+    .report-card.green { border-top-color: var(--green); }
+    .report-card h2 {
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text);
+      margin-bottom: 10px;
+    }
+    .report-card p,
+    .report-card li {
+      font-size: 0.89rem;
+      line-height: 1.58;
+      color: #D1D5DB;
+    }
+    .report-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
+    .report-card strong { color: var(--text); font-weight: 500; }
+
+    .report-footer {
+      margin-top: 16px;
+      padding-top: 14px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .report-footer a { color: var(--accent); text-decoration: none; }
+    .report-footer a:hover { text-decoration: underline; }
+
+    /* Footer */
+    footer { padding: 36px 0 60px; border-top: 1px solid var(--border); }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    #cursor-hud {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 999;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(34, 211, 238, 0.8);
+      background: rgba(8, 11, 16, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 10px;
+      border-radius: 4px;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (hover: none), (pointer: coarse) { #cursor-hud { display: none; } }
+
+    @media (max-width: 860px) {
+      .controls-grid,
+      .workspace-grid,
+      .report-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      main { padding: 24px 0 48px; }
+      nav { gap: 8px 12px; padding: 8px 0 6px; }
+      .brand { order: 1; font-size: 0.82rem; min-height: 44px; }
+      #overlay-toggle {
+        order: 2;
+        min-height: 44px;
+        padding: 6px 10px;
+        font-size: 0.68rem;
+      }
+      .toggle-label-full { display: none; }
+      .toggle-label-short { display: inline; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        padding-top: 2px;
+      }
+      .nav-links a { font-size: 0.72rem; padding: 0 3px; min-height: 44px; }
+      .roi-box { padding: 16px; }
+      .metrics-grid { grid-template-columns: 1fr 1fr; gap: 8px; }
+      .sample-btn { width: 100%; text-align: left; }
+      footer { padding: 28px 0 44px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      #cursor-hud { display: none; }
+    }
+
+    @media (max-width: 400px) {
+      .metrics-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="calibration-grid" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <nav aria-label="Primary">
+        <a href="/" class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><span class="hud-prefix" aria-hidden="true">// </span>PARAS_SYED_ALI</span>
+        </a>
+        <button id="overlay-toggle" type="button" aria-label="Toggle HUD overlay" aria-pressed="true">[ <span class="toggle-label-full">OVERLAY</span><span class="toggle-label-short">HUD</span>: <span id="overlay-state">ON</span> ]</button>
+        <div class="nav-links">
+          <a href="/#about">About</a>
+          <a href="/#gallery">Frames</a>
+          <a href="/#blog">Logs</a>
+          <a href="/#contact">Contact</a>
+          <a href="/feed.xml" title="RSS Feed">RSS</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <a href="/" class="back-link">&larr; Back to Home</a>
+
+    <section class="roi-box tool-header">
+      <span class="roi-corner roi-tl" aria-hidden="true"></span>
+      <span class="roi-corner roi-tr" aria-hidden="true"></span>
+      <span class="roi-corner roi-bl" aria-hidden="true"></span>
+      <span class="roi-corner roi-br" aria-hidden="true"></span>
+      <div class="tool-meta">
+        <span class="badge-privacy">LOCAL PROCESSING · Images never leave your browser</span>
+        <span class="badge-tag hud-tag">OPTICS / TOOL</span>
+      </div>
+      <h1>Lighting &amp; Optical Readiness Advisor</h1>
+      <p class="tool-lead">
+        Drop in an inspection frame or load a synthetic sample to check exposure, specular clipping, uniformity, and contrast before training a model. Pairs with <a href="/logs/lighting-before-models.html">Why I Check Lighting Before Touching a Model</a>.
+      </p>
+    </section>
+
+    <section class="roi-box" style="margin-bottom: 20px;" aria-label="Image input controls">
+      <span class="roi-corner roi-tl" aria-hidden="true"></span>
+      <span class="roi-corner roi-tr" aria-hidden="true"></span>
+      <span class="roi-corner roi-bl" aria-hidden="true"></span>
+      <span class="roi-corner roi-br" aria-hidden="true"></span>
+      <div class="controls-grid" style="margin-bottom: 0;">
+        <div>
+          <span class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Input Frame</span>
+          <div id="drop-zone" class="drop-zone" role="button" tabindex="0" aria-label="Upload or drop an image file">
+            <span class="drop-title">Drop image here or click to browse</span>
+            <span class="drop-sub">PNG, JPEG, or WebP · downscaled locally to max 1024px wide</span>
+          </div>
+          <input id="file-input" type="file" accept="image/*" />
+        </div>
+
+        <div>
+          <label for="feature-input" class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Target Feature / Defect (optional)</label>
+          <input id="feature-input" class="feature-input" type="text" placeholder="e.g., scratches on brushed aluminum, printed date code" />
+          <span class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Try a Synthetic Sample</span>
+          <div class="sample-row">
+            <button type="button" class="sample-btn active" data-sample="glare">Specular Glare (Brushed Metal)</button>
+            <button type="button" class="sample-btn" data-sample="gradient">Uneven Side-Lit Part</button>
+            <button type="button" class="sample-btn" data-sample="dark">Low-Contrast Dark Surface</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="workspace-grid" aria-label="Preview and optical telemetry">
+      <div class="roi-box">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="panel-bar">
+          <span class="panel-title" id="frame-label"><span class="hud-prefix" aria-hidden="true">// </span>Frame Preview</span>
+          <div class="toggle-group" role="group" aria-label="Preview mode">
+            <button type="button" class="mode-btn active" id="btn-clean" aria-pressed="true">[ Clean ]</button>
+            <button type="button" class="mode-btn" id="btn-clip" aria-pressed="false">[ Clipping Map ]</button>
+          </div>
+        </div>
+        <div class="canvas-wrap">
+          <canvas id="preview-canvas" width="640" height="400"></canvas>
+        </div>
+        <div class="clip-legend">
+          <span><span class="swatch" style="background: #F59E0B;"></span>Highlight clip (&ge; 250)</span>
+          <span><span class="swatch" style="background: #22D3EE;"></span>Shadow crush (&le; 5)</span>
+          <span id="frame-dims">640 &times; 400 px</span>
+        </div>
+      </div>
+
+      <div class="roi-box">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="panel-bar">
+          <span class="panel-title"><span class="hud-prefix" aria-hidden="true">// </span>256-Bin Luminance Histogram</span>
+          <span style="font-family: var(--mono); font-size: 0.66rem; color: var(--muted);">Rec. 709</span>
+        </div>
+        <canvas id="hist-canvas" width="420" height="156" aria-label="256-bin luminance histogram"></canvas>
+        <div class="metrics-grid" id="metrics-grid">
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-name">Mean Lum</span><span class="metric-status st-ok" id="st-mean">--</span></div>
+            <div class="metric-val" id="val-mean">--</div>
+            <div class="metric-hint">Target: 85 to 175 / 255</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-name">Dynamic Range</span><span class="metric-status st-ok" id="st-dr">--</span></div>
+            <div class="metric-val" id="val-dr">--</div>
+            <div class="metric-hint" id="hint-dr">p98 - p2 (target &ge; 140)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-name">Highlight Clip</span><span class="metric-status st-ok" id="st-clip">--</span></div>
+            <div class="metric-val" id="val-clip">--</div>
+            <div class="metric-hint">&ge; 250 (target &lt; 1.0%)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-name">Shadow Crush</span><span class="metric-status st-ok" id="st-crush">--</span></div>
+            <div class="metric-val" id="val-crush">--</div>
+            <div class="metric-hint">&le; 5 (target &lt; 2.0%)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-name">Uniformity</span><span class="metric-status st-ok" id="st-uni">--</span></div>
+            <div class="metric-val" id="val-uni">--</div>
+            <div class="metric-hint" id="hint-uni">Quadrant spread (target &ge; 85)</div>
+          </div>
+          <div class="metric-card">
+            <div class="metric-top"><span class="metric-name">RMS Contrast</span><span class="metric-status st-ok" id="st-rms">--</span></div>
+            <div class="metric-val" id="val-rms">--</div>
+            <div class="metric-hint">Target &ge; 45</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="roi-box" aria-label="Lighting and readiness report">
+      <span class="roi-corner roi-tl" aria-hidden="true"></span>
+      <span class="roi-corner roi-tr" aria-hidden="true"></span>
+      <span class="roi-corner roi-bl" aria-hidden="true"></span>
+      <span class="roi-corner roi-br" aria-hidden="true"></span>
+      <div class="panel-bar" style="margin-bottom: 14px;">
+        <span class="panel-title"><span class="hud-prefix" aria-hidden="true">// </span>Structured Lighting &amp; Readiness Report</span>
+        <span id="report-mode" style="font-family: var(--mono); font-size: 0.66rem; color: var(--green);">Deterministic Engine</span>
+      </div>
+      <div class="report-grid">
+        <div class="report-card amber">
+          <h2>What's Hurting Contrast</h2>
+          <ul id="report-hurting"></ul>
+        </div>
+        <div class="report-card">
+          <h2>Recommended Lighting Geometry</h2>
+          <p id="report-geometry"></p>
+        </div>
+        <div class="report-card green">
+          <h2>Classic CV vs. AI Call</h2>
+          <p id="report-cv"></p>
+        </div>
+      </div>
+      <div class="report-footer">
+        <a href="/">&larr; Back to Home</a>
+        <span>Read the companion note: <a href="/logs/lighting-before-models.html">Why I Check Lighting Before Touching a Model</a></span>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span>&copy; 2026 PARAS SYED ALI</span>
+        <div class="footer-links">
+          <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN &#8599;</a>
+          <a href="/#contact">CONTACT</a>
+          <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB &#8599;</a>
+          <a href="/feed.xml">RSS &#8599;</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cursor-hud" aria-hidden="true">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
+
+  <script>
+    (function () {
+      // Optional future hook: point to a serverless VLM proxy (e.g. Cloudflare Worker + Gemini Flash).
+      // Leave empty to keep everything 100% local in the browser.
+      const VLM_ENDPOINT = "";
+      const MAX_WIDTH = 1024;
+
+      // Overlay Toggle + Cursor HUD
+      const html = document.documentElement;
+      const toggleBtn = document.getElementById('overlay-toggle');
+      const stateText = document.getElementById('overlay-state');
+      const hud = document.getElementById('cursor-hud');
+
+      const applyOverlay = (mode) => {
+        const isOn = mode !== 'off';
+        html.setAttribute('data-overlay', isOn ? 'on' : 'off');
+        stateText.textContent = isOn ? 'ON' : 'OFF';
+        toggleBtn.setAttribute('aria-pressed', String(isOn));
+      };
+
+      let initialOverlay = html.getAttribute('data-overlay') || 'on';
+      try {
+        const saved = localStorage.getItem('hud-overlay');
+        if (saved === 'on' || saved === 'off') initialOverlay = saved;
+      } catch (e) {}
+      applyOverlay(initialOverlay);
+
+      toggleBtn.addEventListener('click', () => {
+        const next = html.getAttribute('data-overlay') === 'on' ? 'off' : 'on';
+        applyOverlay(next);
+        try { localStorage.setItem('hud-overlay', next); } catch (e) {}
+      });
+
+      let mx = 0, my = 0, maxScroll = 1, rafPending = false;
+      const pad = (n, len) => String(Math.max(0, Math.round(n))).padStart(len, '0');
+      const updateMaxScroll = () => {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      };
+      const renderHud = () => {
+        rafPending = false;
+        const z = (window.scrollY / maxScroll) * 100;
+        hud.textContent = `X: ${pad(mx, 4)}  Y: ${pad(my, 4)}  Z: ${pad(z, 2)}%`;
+      };
+      const scheduleRender = () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(renderHud);
+        }
+      };
+      window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
+      window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
+      window.addEventListener('scroll', scheduleRender, { passive: true });
+
+      // Optical Analyzer State
+      const previewCanvas = document.getElementById('preview-canvas');
+      const previewCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
+      const histCanvas = document.getElementById('hist-canvas');
+      const histCtx = histCanvas.getContext('2d');
+      const dropZone = document.getElementById('drop-zone');
+      const fileInput = document.getElementById('file-input');
+      const featureInput = document.getElementById('feature-input');
+      const btnClean = document.getElementById('btn-clean');
+      const btnClip = document.getElementById('btn-clip');
+      const sampleButtons = Array.from(document.querySelectorAll('.sample-btn'));
+
+      let cleanImageData = null;
+      let latestMetrics = null;
+      let viewMode = 'clean';
+
+      // Build deterministic synthetic sample images on offscreen Canvas
+      function createSampleCanvas(kind) {
+        const w = 640, h = 400;
+        const c = document.createElement('canvas');
+        c.width = w;
+        c.height = h;
+        const ctx = c.getContext('2d');
+
+        if (kind === 'glare') {
+          // Brushed metal streaks + intense specular hotspot
+          ctx.fillStyle = '#5c6470';
+          ctx.fillRect(0, 0, w, h);
+          let seed = 42;
+          const rand = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+          };
+          for (let y = 0; y < h; y++) {
+            const v = 78 + Math.floor(rand() * 44);
+            ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+            ctx.fillRect(0, y, w, 1);
+          }
+          // Subtle diagonal scratch across middle
+          ctx.strokeStyle = 'rgba(20, 24, 30, 0.55)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(150, 290);
+          ctx.lineTo(420, 140);
+          ctx.stroke();
+
+          // Blown-out specular glare blob
+          const grad = ctx.createRadialGradient(355, 165, 10, 355, 165, 175);
+          grad.addColorStop(0, 'rgba(255,255,255,1)');
+          grad.addColorStop(0.32, 'rgba(255,255,255,0.96)');
+          grad.addColorStop(0.65, 'rgba(235,240,245,0.35)');
+          grad.addColorStop(1, 'rgba(235,240,245,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+          // Secondary linear glare bar
+          ctx.fillStyle = 'rgba(255,255,255,0.9)';
+          ctx.fillRect(190, 96, 120, 16);
+        } else if (kind === 'gradient') {
+          // Strong left-to-right side-lit illumination gradient on machined plate
+          const grad = ctx.createLinearGradient(0, 0, w, 0);
+          grad.addColorStop(0, '#eef2f6');
+          grad.addColorStop(0.45, '#8a94a2');
+          grad.addColorStop(0.82, '#1f2630');
+          grad.addColorStop(1, '#030406');
+          ctx.fillStyle = grad;
+          ctx.fillRect(0, 0, w, h);
+
+          // Engraved fiducial holes
+          for (let i = 0; i < 4; i++) {
+            const cx = 110 + i * 140;
+            const cy = 200;
+            ctx.beginPath();
+            ctx.arc(cx, cy, 34, 0, Math.PI * 2);
+            ctx.fillStyle = 'rgba(0,0,0,0.45)';
+            ctx.fill();
+            ctx.lineWidth = 3;
+            ctx.strokeStyle = 'rgba(255,255,255,0.22)';
+            ctx.stroke();
+          }
+          // Subtle stamped date code area
+          ctx.font = '600 22px monospace';
+          ctx.fillStyle = 'rgba(20,24,28,0.6)';
+          ctx.fillText('LOT 2026-12A', 68, 92);
+        } else {
+          // Low-contrast dark surface with narrow histogram + subtle defect scratch
+          ctx.fillStyle = '#242933';
+          ctx.fillRect(0, 0, w, h);
+          let seed = 7;
+          const rand = () => {
+            seed = (seed * 1664525 + 1013904223) >>> 0;
+            return seed / 4294967296;
+          };
+          for (let i = 0; i < 6500; i++) {
+            const x = Math.floor(rand() * w);
+            const y = Math.floor(rand() * h);
+            const v = 30 + Math.floor(rand() * 18);
+            ctx.fillStyle = `rgb(${v},${v + 2},${v + 5})`;
+            ctx.fillRect(x, y, 4, 4);
+          }
+          // Subtle faint scratch defect
+          ctx.strokeStyle = 'rgba(66, 72, 82, 0.85)';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.moveTo(190, 265);
+          ctx.lineTo(445, 130);
+          ctx.stroke();
+          // Faint second hairline
+          ctx.strokeStyle = 'rgba(18, 22, 28, 0.8)';
+          ctx.lineWidth = 1.5;
+          ctx.beginPath();
+          ctx.moveTo(220, 120);
+          ctx.lineTo(390, 250);
+          ctx.stroke();
+        }
+        return c;
+      }
+
+      function computeMetrics(imageData) {
+        const { data, width, height } = imageData;
+        const total = width * height;
+        const hist = new Uint32Array(256);
+        let sum = 0;
+        let sumSq = 0;
+        let clipCount = 0;
+        let crushCount = 0;
+
+        const qSum = [0, 0, 0, 0];
+        const qCount = [0, 0, 0, 0];
+        const midX = width >> 1;
+        const midY = height >> 1;
+
+        for (let y = 0; y < height; y++) {
+          const yOff = y * width;
+          const qRow = y < midY ? 0 : 2;
+          for (let x = 0; x < width; x++) {
+            const idx = (yOff + x) * 4;
+            const lum = 0.2126 * data[idx] + 0.7152 * data[idx + 1] + 0.0722 * data[idx + 2];
+            const bin = lum < 0 ? 0 : lum > 255 ? 255 : Math.round(lum);
+            hist[bin]++;
+            sum += lum;
+            sumSq += lum * lum;
+            if (lum >= 250) clipCount++;
+            if (lum <= 5) crushCount++;
+            const qIdx = qRow + (x < midX ? 0 : 1);
+            qSum[qIdx] += lum;
+            qCount[qIdx]++;
+          }
+        }
+
+        const mean = sum / total;
+        const variance = Math.max(0, sumSq / total - mean * mean);
+        const rms = Math.sqrt(variance);
+
+        const p2Target = total * 0.02;
+        const p98Target = total * 0.98;
+        let cum = 0, p2 = 0, p98 = 255, foundP2 = false;
+        for (let i = 0; i < 256; i++) {
+          cum += hist[i];
+          if (!foundP2 && cum >= p2Target) { p2 = i; foundP2 = true; }
+          if (cum >= p98Target) { p98 = i; break; }
+        }
+
+        const qMeans = qSum.map((s, i) => (qCount[i] ? s / qCount[i] : mean));
+        const qSpread = Math.max(...qMeans) - Math.min(...qMeans);
+        const uniformity = Math.max(0, 100 - (qSpread / 255) * 100);
+
+        return {
+          width,
+          height,
+          mean,
+          p2,
+          p98,
+          dynamicRange: p98 - p2,
+          clipPct: (clipCount / total) * 100,
+          crushPct: (crushCount / total) * 100,
+          rms,
+          qSpread,
+          uniformity,
+          hist,
+        };
+      }
+
+      function renderPreview() {
+        if (!cleanImageData) return;
+        const { width, height, data } = cleanImageData;
+        previewCanvas.width = width;
+        previewCanvas.height = height;
+
+        if (viewMode === 'clean') {
+          previewCtx.putImageData(cleanImageData, 0, 0);
+        } else {
+          const out = previewCtx.createImageData(width, height);
+          const dst = out.data;
+          for (let i = 0; i < data.length; i += 4) {
+            const lum = 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+            if (lum >= 250) {
+              // Highlight clip: bright amber (#F59E0B)
+              dst[i] = 245;
+              dst[i + 1] = 158;
+              dst[i + 2] = 11;
+              dst[i + 3] = 255;
+            } else if (lum <= 5) {
+              // Shadow crush: cyan (#22D3EE)
+              dst[i] = 34;
+              dst[i + 1] = 211;
+              dst[i + 2] = 238;
+              dst[i + 3] = 255;
+            } else {
+              // Desaturated darkened base so clipped pixels pop
+              const g = Math.round(lum * 0.45);
+              dst[i] = g;
+              dst[i + 1] = g;
+              dst[i + 2] = g;
+              dst[i + 3] = 255;
+            }
+          }
+          previewCtx.putImageData(out, 0, 0);
+        }
+        document.getElementById('frame-dims').textContent = `${width} × ${height} px`;
+      }
+
+      function drawHistogram(m) {
+        const w = histCanvas.width;
+        const h = histCanvas.height;
+        const padL = 8, padR = 8, padT = 14, padB = 22;
+        const plotW = w - padL - padR;
+        const plotH = h - padT - padB;
+
+        histCtx.clearRect(0, 0, w, h);
+        histCtx.fillStyle = '#04060A';
+        histCtx.fillRect(0, 0, w, h);
+
+        // Subtle gridlines
+        histCtx.strokeStyle = 'rgba(255,255,255,0.06)';
+        histCtx.lineWidth = 1;
+        for (let i = 1; i <= 3; i++) {
+          const y = padT + (plotH * i) / 4;
+          histCtx.beginPath();
+          histCtx.moveTo(padL, y);
+          histCtx.lineTo(w - padR, y);
+          histCtx.stroke();
+        }
+        for (let b = 64; b < 256; b += 64) {
+          const x = padL + (b / 255) * plotW;
+          histCtx.beginPath();
+          histCtx.moveTo(x, padT);
+          histCtx.lineTo(x, padT + plotH);
+          histCtx.stroke();
+        }
+
+        // Normalize by 99th-percentile bin so single giant clip spikes don't flatten the curve
+        const sortedBins = Array.from(m.hist).sort((a, b) => a - b);
+        const maxBin = Math.max(1, sortedBins[253] || sortedBins[255]);
+
+        const barW = plotW / 256;
+        for (let i = 0; i < 256; i++) {
+          const v = Math.min(1, m.hist[i] / maxBin);
+          const bh = v * plotH;
+          const x = padL + i * barW;
+          if (i >= 250) {
+            histCtx.fillStyle = '#F59E0B';
+          } else if (i <= 5) {
+            histCtx.fillStyle = '#22D3EE';
+          } else {
+            histCtx.fillStyle = 'rgba(34, 211, 238, 0.52)';
+          }
+          histCtx.fillRect(x, padT + plotH - bh, Math.max(1.2, barW), bh);
+        }
+
+        // p2 / p98 dashed markers
+        histCtx.save();
+        histCtx.setLineDash([3, 3]);
+        histCtx.lineWidth = 1;
+        const xP2 = padL + (m.p2 / 255) * plotW;
+        const xP98 = padL + (m.p98 / 255) * plotW;
+        histCtx.strokeStyle = '#10B981';
+        histCtx.beginPath();
+        histCtx.moveTo(xP2, padT);
+        histCtx.lineTo(xP2, padT + plotH);
+        histCtx.moveTo(xP98, padT);
+        histCtx.lineTo(xP98, padT + plotH);
+        histCtx.stroke();
+        histCtx.restore();
+
+        // Axis labels
+        histCtx.fillStyle = '#9CA3AF';
+        histCtx.font = '10px "JetBrains Mono", monospace';
+        histCtx.textAlign = 'left';
+        histCtx.fillText('0', padL, h - 6);
+        histCtx.textAlign = 'center';
+        histCtx.fillText('128', padL + plotW / 2, h - 6);
+        histCtx.textAlign = 'right';
+        histCtx.fillText('255', w - padR, h - 6);
+
+        histCtx.fillStyle = '#10B981';
+        histCtx.textAlign = 'left';
+        histCtx.fillText(`p2:${m.p2}`, padL + 4, 11);
+        histCtx.textAlign = 'right';
+        histCtx.fillText(`p98:${m.p98}`, w - padR - 4, 11);
+      }
+
+      function setStatus(id, label, cls) {
+        const el = document.getElementById(id);
+        el.textContent = label;
+        el.className = `metric-status ${cls}`;
+      }
+
+      function renderMetricsAndReport(m) {
+        document.getElementById('val-mean').textContent = `${m.mean.toFixed(1)} / 255`;
+        setStatus(
+          'st-mean',
+          m.mean >= 85 && m.mean <= 175 ? 'OK' : (m.mean >= 55 && m.mean <= 205 ? 'WARN' : 'RISK'),
+          m.mean >= 85 && m.mean <= 175 ? 'st-ok' : (m.mean >= 55 && m.mean <= 205 ? 'st-warn' : 'st-risk')
+        );
+
+        document.getElementById('val-dr').textContent = `${m.dynamicRange}`;
+        document.getElementById('hint-dr').textContent = `p2=${m.p2} to p98=${m.p98} (target ≥ 140)`;
+        setStatus(
+          'st-dr',
+          m.dynamicRange >= 140 ? 'OK' : (m.dynamicRange >= 90 ? 'WARN' : 'RISK'),
+          m.dynamicRange >= 140 ? 'st-ok' : (m.dynamicRange >= 90 ? 'st-warn' : 'st-risk')
+        );
+
+        document.getElementById('val-clip').textContent = `${m.clipPct.toFixed(2)}%`;
+        setStatus(
+          'st-clip',
+          m.clipPct < 1.0 ? 'OK' : (m.clipPct < 4.0 ? 'WARN' : 'RISK'),
+          m.clipPct < 1.0 ? 'st-ok' : (m.clipPct < 4.0 ? 'st-warn' : 'st-risk')
+        );
+
+        document.getElementById('val-crush').textContent = `${m.crushPct.toFixed(2)}%`;
+        setStatus(
+          'st-crush',
+          m.crushPct < 2.0 ? 'OK' : (m.crushPct < 8.0 ? 'WARN' : 'RISK'),
+          m.crushPct < 2.0 ? 'st-ok' : (m.crushPct < 8.0 ? 'st-warn' : 'st-risk')
+        );
+
+        document.getElementById('val-uni').textContent = `${m.uniformity.toFixed(1)} / 100`;
+        document.getElementById('hint-uni').textContent = `Spread: ${m.qSpread.toFixed(1)} (target ≥ 85)`;
+        setStatus(
+          'st-uni',
+          m.uniformity >= 85 ? 'OK' : (m.uniformity >= 70 ? 'WARN' : 'RISK'),
+          m.uniformity >= 85 ? 'st-ok' : (m.uniformity >= 70 ? 'st-warn' : 'st-risk')
+        );
+
+        document.getElementById('val-rms').textContent = `${m.rms.toFixed(1)}`;
+        setStatus(
+          'st-rms',
+          m.rms >= 45 ? 'OK' : (m.rms >= 28 ? 'WARN' : 'RISK'),
+          m.rms >= 45 ? 'st-ok' : (m.rms >= 28 ? 'st-warn' : 'st-risk')
+        );
+
+        // Structured Report
+        const target = (featureInput.value || '').trim().toLowerCase();
+        const hurting = [];
+        if (m.clipPct >= 1.0) {
+          hurting.push(`<strong>Highlight clipping (${m.clipPct.toFixed(2)}%):</strong> Specular glare or overexposure is saturating pixels at &ge;250 and erasing surface detail.`);
+        }
+        if (m.crushPct >= 2.0) {
+          hurting.push(`<strong>Shadow crush (${m.crushPct.toFixed(2)}%):</strong> Dark regions are pinned near black (&le;5), starving downstream features of signal.`);
+        }
+        if (m.uniformity < 85) {
+          hurting.push(`<strong>Uneven illumination (spread ${m.qSpread.toFixed(1)}):</strong> Quadrant brightness shifts can break global thresholds and trigger location-dependent false calls.`);
+        }
+        if (m.dynamicRange < 120 || m.rms < 35) {
+          hurting.push(`<strong>Compressed contrast (DR ${m.dynamicRange}, RMS ${m.rms.toFixed(1)}):</strong> Target features sit too close to the background tone.`);
+        }
+        if (!hurting.length) {
+          hurting.push('Exposure, clipping, and quadrant balance look healthy across global pixel stats. Verify local defect-to-background contrast inside your ROI.');
+        }
+
+        const ul = document.getElementById('report-hurting');
+        ul.innerHTML = '';
+        hurting.forEach((htmlStr) => {
+          const li = document.createElement('li');
+          li.innerHTML = htmlStr;
+          ul.appendChild(li);
+        });
+
+        let geomHtml = '';
+        if (/hole|outline|silhouette|dimension|width|gap|contour|edge/.test(target)) {
+          geomHtml = '<strong>Backlight:</strong> Silhouettes outer edges, holes, and gaps at maximum contrast, eliminating surface-finish variation.';
+        } else if (/scratch|dent|burr|crack|raised|emboss|scuff/.test(target)) {
+          geomHtml = '<strong>Darkfield:</strong> Low-angle grazing light bounces flat-surface glare away from the lens while scattering sharply off scratches and raised defects.';
+        } else if (m.clipPct >= 1.0 || /metal|aluminum|foil|gloss|shiny|glass/.test(target)) {
+          geomHtml = '<strong>Coaxial (with cross-polarization):</strong> Sends light down the optical axis through a beam splitter to flatten specular hot spots on reflective surfaces.';
+        } else if (m.uniformity < 75) {
+          geomHtml = '<strong>Brightfield (diffused dome or flat bar):</strong> Move to wide diffused illumination and add physical shrouding so brightness stays flat across the field of view.';
+        } else {
+          geomHtml = '<strong>Brightfield (wavelength-matched):</strong> Use diffused direct light plus a narrow bandpass filter to stabilize printed marks or matte features against ambient shift.';
+        }
+        document.getElementById('report-geometry').innerHTML = geomHtml;
+
+        let cvHtml = '';
+        if (m.clipPct < 1.0 && m.crushPct < 2.0 && m.rms >= 40 && m.uniformity >= 80) {
+          cvHtml = '<strong>Start with classic CV.</strong> Global optics look clean enough to try a threshold, blob filter, or edge caliper first before labeling a dataset for a neural network.';
+        } else {
+          cvHtml = '<strong>Fix lighting before touching a model.</strong> Resolve clipping, crushed shadows, or illumination falloff first, then re-check whether a classic threshold or edge tool works cleanly.';
+        }
+        document.getElementById('report-cv').innerHTML = cvHtml;
+      }
+
+      function analyzeCanvasSource(sourceCanvas, labelText) {
+        let w = sourceCanvas.width;
+        let h = sourceCanvas.height;
+        if (w > MAX_WIDTH) {
+          const scale = MAX_WIDTH / w;
+          w = MAX_WIDTH;
+          h = Math.max(1, Math.round(h * scale));
+        }
+        const off = document.createElement('canvas');
+        off.width = w;
+        off.height = h;
+        const offCtx = off.getContext('2d', { willReadFrequently: true });
+        offCtx.drawImage(sourceCanvas, 0, 0, w, h);
+
+        cleanImageData = offCtx.getImageData(0, 0, w, h);
+        latestMetrics = computeMetrics(cleanImageData);
+
+        document.getElementById('frame-label').innerHTML = `<span class="hud-prefix" aria-hidden="true">// </span>${labelText}`;
+        renderPreview();
+        drawHistogram(latestMetrics);
+        renderMetricsAndReport(latestMetrics);
+        updateMaxScroll();
+
+        // Future optional VLM hook
+        if (VLM_ENDPOINT) {
+          document.getElementById('report-mode').textContent = 'Deterministic + VLM Hook Ready';
+        }
+      }
+
+      function loadSample(kind, btn) {
+        sampleButtons.forEach((b) => b.classList.toggle('active', b === btn));
+        const names = {
+          glare: 'Sample: Specular Glare (Brushed Metal)',
+          gradient: 'Sample: Uneven Side-Lit Part',
+          dark: 'Sample: Low-Contrast Dark Surface',
+        };
+        analyzeCanvasSource(createSampleCanvas(kind), names[kind] || 'Sample Frame');
+      }
+
+      function handleFile(file) {
+        if (!file || !file.type.startsWith('image/')) return;
+        sampleButtons.forEach((b) => b.classList.remove('active'));
+        const url = URL.createObjectURL(file);
+        const img = new Image();
+        img.onload = () => {
+          analyzeCanvasSource(img, `Uploaded: ${file.name}`);
+          URL.revokeObjectURL(url);
+        };
+        img.src = url;
+      }
+
+      // Wire events
+      sampleButtons.forEach((btn) => {
+        btn.addEventListener('click', () => loadSample(btn.dataset.sample, btn));
+      });
+      featureInput.addEventListener('input', () => {
+        if (latestMetrics) renderMetricsAndReport(latestMetrics);
+      });
+
+      btnClean.addEventListener('click', () => {
+        viewMode = 'clean';
+        btnClean.classList.add('active');
+        btnClean.setAttribute('aria-pressed', 'true');
+        btnClip.classList.remove('active');
+        btnClip.setAttribute('aria-pressed', 'false');
+        renderPreview();
+      });
+      btnClip.addEventListener('click', () => {
+        viewMode = 'clip';
+        btnClip.classList.add('active');
+        btnClip.setAttribute('aria-pressed', 'true');
+        btnClean.classList.remove('active');
+        btnClean.setAttribute('aria-pressed', 'false');
+        renderPreview();
+      });
+
+      dropZone.addEventListener('click', () => fileInput.click());
+      dropZone.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter' || e.key === ' ') {
+          e.preventDefault();
+          fileInput.click();
+        }
+      });
+      fileInput.addEventListener('change', (e) => handleFile(e.target.files[0]));
+      dropZone.addEventListener('dragover', (e) => {
+        e.preventDefault();
+        dropZone.classList.add('drag-over');
+      });
+      dropZone.addEventListener('dragleave', () => dropZone.classList.remove('drag-over'));
+      dropZone.addEventListener('drop', (e) => {
+        e.preventDefault();
+        dropZone.classList.remove('drag-over');
+        handleFile(e.dataTransfer.files[0]);
+      });
+
+      // Default load: Specular Glare sample so the tool is immediately interactive
+      loadSample('glare', sampleButtons[0]);
+      updateMaxScroll();
+      renderHud();
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
+```
