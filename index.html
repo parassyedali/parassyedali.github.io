@@ -20,9 +20,18 @@
   <meta name="twitter:description" content="Staff Automation Controls Engineer building industrial machine vision systems. M.S. CS (AI) candidate at Georgia Tech." />
   <meta name="twitter:image" content="https://parassyedali.com/og-preview.png" />
 
+  <script>
+    try {
+      const saved = localStorage.getItem('hud-overlay');
+      if (saved === 'off' || saved === 'on') {
+        document.documentElement.setAttribute('data-overlay', saved);
+      }
+    } catch (e) {}
+  </script>
+
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 
   <style>
     :root {
@@ -41,7 +50,35 @@
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
-    body { line-height: 1.6; overflow-x: hidden; position: relative; min-height: 100vh; }
+    body { line-height: 1.6; overflow-x: clip; position: relative; min-height: 100vh; }
+
+    /* Skip Link */
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 1000;
+      background: var(--accent);
+      color: #041216;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible {
+      left: 16px;
+    }
+
+    /* Keyboard Focus Rings */
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
 
     /* Background Optical Calibration Grid */
     .calibration-grid {
@@ -57,13 +94,15 @@
       transition: opacity 0.25s ease;
     }
 
-    /* Overlay Toggle Off State */
+    /* Overlay Toggle Off State — hide only decorative HUD chrome */
     html[data-overlay="off"] .calibration-grid,
     html[data-overlay="off"] .roi-corner,
-    html[data-overlay="off"] .hud-tag,
     html[data-overlay="off"] #cursor-hud {
       opacity: 0 !important;
       pointer-events: none !important;
+    }
+    html[data-overlay="off"] .hud-prefix {
+      display: none !important;
     }
 
     .container {
@@ -105,19 +144,22 @@
       justify-content: space-between;
       min-height: 64px;
       padding: 10px 0;
-      gap: 16px;
+      gap: 20px;
       flex-wrap: wrap;
     }
     .brand {
+      order: 1;
+      margin-right: auto;
       font-family: var(--mono);
       font-size: 0.88rem;
       font-weight: 500;
       color: var(--text);
       text-decoration: none;
-      display: flex;
+      display: inline-flex;
       align-items: center;
       gap: 8px;
       white-space: nowrap;
+      min-height: 36px;
     }
     .status-dot {
       width: 7px;
@@ -128,6 +170,7 @@
       flex-shrink: 0;
     }
     .nav-links {
+      order: 2;
       display: flex;
       align-items: center;
       gap: 20px;
@@ -139,11 +182,15 @@
       color: var(--muted);
       text-decoration: none;
       transition: color 0.2s;
-      padding: 4px 0;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
     }
     .nav-links a:hover { color: var(--accent); }
 
     #overlay-toggle {
+      order: 3;
       font-family: var(--mono);
       font-size: 0.7rem;
       letter-spacing: 0.05em;
@@ -152,9 +199,13 @@
       border: 1px solid rgba(34, 211, 238, 0.35);
       border-radius: 4px;
       padding: 6px 10px;
+      min-height: 32px;
       cursor: pointer;
       transition: all 0.2s ease;
       white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
     }
     #overlay-toggle:hover { background: rgba(34, 211, 238, 0.18); }
     html[data-overlay="off"] #overlay-toggle {
@@ -162,12 +213,16 @@
       background: transparent;
       border-color: rgba(156, 163, 175, 0.3);
     }
+    .toggle-label-short { display: none; }
 
     /* Sections */
     section { padding: 72px 0; border-bottom: 1px solid var(--border); }
+    main > section:first-child { border-top: none; }
+    section[id] { scroll-margin-top: 80px; }
     .section-label {
       font-family: var(--mono);
       font-size: 0.75rem;
+      font-weight: 400;
       color: var(--accent);
       letter-spacing: 0.1em;
       text-transform: uppercase;
@@ -219,11 +274,17 @@
     .spec-key { color: var(--muted); white-space: nowrap; }
     .spec-val { color: var(--text); text-align: right; }
 
-    /* Experience Table */
-    .pipeline-table { width: 100%; border-collapse: collapse; margin-bottom: 28px; }
-    .pipeline-table tr { border-bottom: 1px solid var(--border); }
-    .pipeline-table td { padding: 16px 8px; vertical-align: top; }
-    .pipe-date { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; width: 150px; }
+    /* Experience Pipeline List */
+    .pipeline-list { list-style: none; width: 100%; margin-bottom: 28px; }
+    .pipeline-list li {
+      display: grid;
+      grid-template-columns: 150px 1fr;
+      gap: 16px;
+      align-items: start;
+      padding: 16px 8px;
+      border-bottom: 1px solid var(--border);
+    }
+    .pipe-date { font-family: var(--mono); font-size: 0.78rem; color: var(--accent); white-space: nowrap; }
     .pipe-org { font-weight: 500; color: var(--text); }
     .pipe-role { color: var(--muted); font-size: 0.92rem; }
     .bio-text { color: var(--muted); max-width: 720px; font-size: 0.98rem; margin-bottom: 12px; }
@@ -259,12 +320,14 @@
       grid-template-columns: 100px 96px 1fr auto;
       gap: 16px;
       align-items: baseline;
-      padding: 18px 0;
+      padding: 18px 8px;
+      margin: 0 -8px;
       border-bottom: 1px solid var(--border);
       text-decoration: none;
       color: inherit;
-      transition: background 0.15s;
+      transition: background-color 0.15s ease;
     }
+    .blog-item:hover { background-color: rgba(34, 211, 238, 0.04); }
     .blog-item:hover .blog-title { color: var(--accent); }
     .blog-date { font-family: var(--mono); font-size: 0.76rem; color: var(--muted); }
     .blog-tag {
@@ -294,7 +357,14 @@
       color: var(--muted);
     }
     .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
-    .footer-links a { color: var(--text); text-decoration: none; padding: 4px 0; }
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
     .footer-links a:hover { color: var(--accent); }
 
     /* Bottom-right Cursor HUD */
@@ -316,21 +386,37 @@
       backdrop-filter: blur(4px);
     }
 
+    @media (hover: none), (pointer: coarse) {
+      #cursor-hud { display: none; }
+    }
+
     @media (max-width: 768px) {
       .container { padding: 0 16px; }
       section { padding: 48px 0; }
+      section[id] { scroll-margin-top: 132px; }
       .section-label { margin-bottom: 18px; }
 
-      /* Mobile Navigation */
-      nav { gap: 10px; padding: 12px 0; }
+      /* Mobile Navigation: Row 1 = brand + HUD toggle, Row 2 = 4 links */
+      nav { gap: 8px 12px; padding: 8px 0 6px; }
+      .brand { order: 1; font-size: 0.82rem; min-height: 44px; }
+      #overlay-toggle {
+        order: 2;
+        min-height: 44px;
+        padding: 6px 10px;
+        font-size: 0.68rem;
+      }
+      .toggle-label-full { display: none; }
+      .toggle-label-short { display: inline; }
       .nav-links {
+        order: 3;
         width: 100%;
         justify-content: space-between;
-        gap: 12px;
+        flex-wrap: nowrap;
+        gap: 8px;
         border-top: 1px solid var(--border);
-        padding-top: 10px;
+        padding-top: 2px;
       }
-      .nav-links a { font-size: 0.75rem; }
+      .nav-links a { font-size: 0.75rem; padding: 0 6px; min-height: 44px; }
 
       /* Hero & Spec Card */
       .hero-grid { grid-template-columns: 1fr; gap: 28px; padding: 8px 0; }
@@ -338,18 +424,17 @@
       .spec-row { flex-direction: column; gap: 2px; }
       .spec-val { text-align: left; }
 
-      /* Experience Table Stack */
-      .pipeline-table,
-      .pipeline-table tbody,
-      .pipeline-table tr,
-      .pipeline-table td { display: block; width: 100%; }
-      .pipeline-table tr { padding: 14px 0; }
-      .pipeline-table td { padding: 0; }
-      .pipe-date { margin-bottom: 4px; font-size: 0.74rem; }
+      /* Experience Pipeline Stack */
+      .pipeline-list li {
+        grid-template-columns: 1fr;
+        gap: 4px;
+        padding: 14px 0;
+      }
+      .pipe-date { font-size: 0.74rem; }
 
       /* Gallery & Blog */
       .gallery-grid { grid-template-columns: 1fr; gap: 16px; }
-      .blog-item { grid-template-columns: 1fr; gap: 6px; padding: 16px 0; }
+      .blog-item { grid-template-columns: 1fr; gap: 6px; padding: 16px 8px; }
       .blog-arrow { display: none; }
 
       /* Buttons & Footer */
@@ -359,32 +444,41 @@
       .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
       #cursor-hud { display: none; }
     }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <div class="calibration-grid"></div>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="calibration-grid" aria-hidden="true"></div>
 
   <header>
     <div class="container">
-      <nav>
-        <a href="#" class="brand">
-          <span class="status-dot"></span>
-          <span>// PARAS_SYED_ALI</span>
+      <nav aria-label="Primary">
+        <a href="#main" class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><span class="hud-prefix" aria-hidden="true">// </span>PARAS_SYED_ALI</span>
         </a>
+        <button id="overlay-toggle" type="button" aria-label="Toggle HUD overlay" aria-pressed="true">[ <span class="toggle-label-full">OVERLAY</span><span class="toggle-label-short">HUD</span>: <span id="overlay-state">ON</span> ]</button>
         <div class="nav-links">
           <a href="#about">About</a>
           <a href="#gallery">Frames</a>
           <a href="#blog">Logs</a>
-          <a href="feed.xml" title="RSS Feed">RSS</a>
-          <button id="overlay-toggle" aria-label="Toggle HUD overlay">[ OVERLAY: ON ]</button>
+          <a href="/feed.xml" title="RSS Feed">RSS</a>
         </div>
       </nav>
     </div>
   </header>
 
-  <main class="container">
+  <main id="main" class="container">
     <!-- Hero -->
-    <section style="border-top: none;">
+    <section>
       <div class="hero-grid">
         <div>
           <h1>Paras Syed Ali</h1>
@@ -399,11 +493,11 @@
         </div>
 
         <div class="roi-box">
-          <span class="roi-corner roi-tl"></span>
-          <span class="roi-corner roi-tr"></span>
-          <span class="roi-corner roi-bl"></span>
-          <span class="roi-corner roi-br"></span>
-          <div class="spec-title hud-tag">// CALIBRATION_SPEC</div>
+          <span class="roi-corner roi-tl" aria-hidden="true"></span>
+          <span class="roi-corner roi-tr" aria-hidden="true"></span>
+          <span class="roi-corner roi-bl" aria-hidden="true"></span>
+          <span class="roi-corner roi-br" aria-hidden="true"></span>
+          <div class="spec-title hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>CALIBRATION_SPEC</div>
           <div class="spec-row"><span class="spec-key">EXPERIENCE</span><span class="spec-val">10+ yrs (Rivian · Tesla · Honda)</span></div>
           <div class="spec-row"><span class="spec-key">CREDENTIAL</span><span class="spec-val">CVP-Advanced (A3)</span></div>
           <div class="spec-row"><span class="spec-key">DOMAIN</span><span class="spec-val">Machine Vision · AI</span></div>
@@ -415,44 +509,44 @@
 
     <!-- About & Pipeline -->
     <section id="about">
-      <div class="section-label hud-tag">// 01. Execution Pipeline</div>
-      <table class="pipeline-table">
-        <tr>
-          <td class="pipe-date">2022–PRESENT</td>
-          <td>
+      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>01. Execution Pipeline</h2>
+      <ol class="pipeline-list">
+        <li>
+          <span class="pipe-date">2022–PRESENT</span>
+          <div>
             <div class="pipe-org">Rivian</div>
             <div class="pipe-role">Staff Automation Controls Engineer — Industrial machine vision &amp; 3D laser profiling</div>
-          </td>
-        </tr>
-        <tr>
-          <td class="pipe-date">2017–2022</td>
-          <td>
+          </div>
+        </li>
+        <li>
+          <span class="pipe-date">2017–2022</span>
+          <div>
             <div class="pipe-org">Tesla</div>
             <div class="pipe-role">Senior Manufacturing Controls Development Engineer — Model 3/Y Module Manufacturing (USA, China, Germany)</div>
-          </td>
-        </tr>
-        <tr>
-          <td class="pipe-date">2016–2017</td>
-          <td>
+          </div>
+        </li>
+        <li>
+          <span class="pipe-date">2016–2017</span>
+          <div>
             <div class="pipe-org">Honda of Canada Manufacturing</div>
             <div class="pipe-role">Mechatronics Engineer — Equipment Design Group (CR-V launch)</div>
-          </td>
-        </tr>
-        <tr>
-          <td class="pipe-date">EXP. SP 2027</td>
-          <td>
+          </div>
+        </li>
+        <li>
+          <span class="pipe-date">EXP. SP 2027</span>
+          <div>
             <div class="pipe-org">Georgia Tech (OMSCS)</div>
             <div class="pipe-role">M.S. in Computer Science — Specialization in Artificial Intelligence (4.0 GPA)</div>
-          </td>
-        </tr>
-        <tr>
-          <td class="pipe-date">2016</td>
-          <td>
+          </div>
+        </li>
+        <li>
+          <span class="pipe-date">2016</span>
+          <div>
             <div class="pipe-org">McMaster University</div>
             <div class="pipe-role">B.Eng. &amp; Mgmt., Mechatronics Engineering — Summa Cum Laude</div>
-          </td>
-        </tr>
-      </table>
+          </div>
+        </li>
+      </ol>
       <p class="bio-text">
         I work at the intersection of optics, controls engineering, and applied AI—designing vision systems that hold up on high-speed manufacturing lines. Outside of work and coursework, I use this space to share notes on engineering, photography, and whatever I'm learning next.
       </p>
@@ -461,56 +555,56 @@
 
     <!-- Gallery -->
     <section id="gallery">
-      <div class="section-label hud-tag">// 02. Captured Frames</div>
+      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>02. Captured Frames</h2>
       <div class="gallery-grid">
         <div class="roi-box frame-card">
-          <span class="roi-corner roi-tl"></span>
-          <span class="roi-corner roi-tr"></span>
-          <span class="roi-corner roi-bl"></span>
-          <span class="roi-corner roi-br"></span>
+          <span class="roi-corner roi-tl" aria-hidden="true"></span>
+          <span class="roi-corner roi-tr" aria-hidden="true"></span>
+          <span class="roi-corner roi-bl" aria-hidden="true"></span>
+          <span class="roi-corner roi-br" aria-hidden="true"></span>
           <div class="frame-placeholder">[ Swap in photo 1 ]</div>
-          <div class="frame-caption hud-tag">FRAME_01 // PLACEHOLDER</div>
+          <div class="frame-caption hud-tag">FRAME_01<span class="hud-prefix" aria-hidden="true"> //</span> PLACEHOLDER</div>
         </div>
         <div class="roi-box frame-card">
-          <span class="roi-corner roi-tl"></span>
-          <span class="roi-corner roi-tr"></span>
-          <span class="roi-corner roi-bl"></span>
-          <span class="roi-corner roi-br"></span>
+          <span class="roi-corner roi-tl" aria-hidden="true"></span>
+          <span class="roi-corner roi-tr" aria-hidden="true"></span>
+          <span class="roi-corner roi-bl" aria-hidden="true"></span>
+          <span class="roi-corner roi-br" aria-hidden="true"></span>
           <div class="frame-placeholder">[ Swap in photo 2 ]</div>
-          <div class="frame-caption hud-tag">FRAME_02 // PLACEHOLDER</div>
+          <div class="frame-caption hud-tag">FRAME_02<span class="hud-prefix" aria-hidden="true"> //</span> PLACEHOLDER</div>
         </div>
         <div class="roi-box frame-card">
-          <span class="roi-corner roi-tl"></span>
-          <span class="roi-corner roi-tr"></span>
-          <span class="roi-corner roi-bl"></span>
-          <span class="roi-corner roi-br"></span>
+          <span class="roi-corner roi-tl" aria-hidden="true"></span>
+          <span class="roi-corner roi-tr" aria-hidden="true"></span>
+          <span class="roi-corner roi-bl" aria-hidden="true"></span>
+          <span class="roi-corner roi-br" aria-hidden="true"></span>
           <div class="frame-placeholder">[ Swap in photo 3 ]</div>
-          <div class="frame-caption hud-tag">FRAME_03 // PLACEHOLDER</div>
+          <div class="frame-caption hud-tag">FRAME_03<span class="hud-prefix" aria-hidden="true"> //</span> PLACEHOLDER</div>
         </div>
       </div>
     </section>
 
     <!-- Blog -->
     <section id="blog">
-      <div class="section-label hud-tag">// 03. Field Notes &amp; Logs</div>
+      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>03. Field Notes &amp; Logs</h2>
       <div class="blog-list">
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.12</span>
           <span class="blog-tag hud-tag">VISION</span>
           <span class="blog-title">Why lighting geometry &amp; DOE beat model tuning on the factory floor</span>
-          <span class="blog-arrow">-&gt;</span>
+          <span class="blog-arrow" aria-hidden="true">-&gt;</span>
         </a>
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.11</span>
           <span class="blog-tag hud-tag">SYSTEMS</span>
           <span class="blog-title">Replacing off-the-shelf vision stacks with an in-house platform</span>
-          <span class="blog-arrow">-&gt;</span>
+          <span class="blog-arrow" aria-hidden="true">-&gt;</span>
         </a>
         <a href="#blog" class="blog-item">
           <span class="blog-date">2026.10</span>
           <span class="blog-tag hud-tag">OMSCS</span>
           <span class="blog-title">Balancing a 4.0 in Georgia Tech's AI track with factory launches</span>
-          <span class="blog-arrow">-&gt;</span>
+          <span class="blog-arrow" aria-hidden="true">-&gt;</span>
         </a>
       </div>
     </section>
@@ -523,43 +617,72 @@
         <div class="footer-links">
           <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN ↗</a>
           <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB ↗</a>
-          <a href="feed.xml">RSS ↗</a>
+          <a href="/feed.xml">RSS ↗</a>
         </div>
       </div>
     </div>
   </footer>
 
-  <div id="cursor-hud">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
+  <div id="cursor-hud" aria-hidden="true">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
 
   <script>
     (function () {
       const html = document.documentElement;
       const toggleBtn = document.getElementById('overlay-toggle');
+      const stateText = document.getElementById('overlay-state');
       const hud = document.getElementById('cursor-hud');
 
-      // Inspection Mode Toggle
-      const saved = localStorage.getItem('hud-overlay') || 'on';
-      html.setAttribute('data-overlay', saved);
-      toggleBtn.textContent = saved === 'on' ? '[ OVERLAY: ON ]' : '[ OVERLAY: OFF ]';
+      // Sync Inspection Mode Toggle
+      const applyOverlay = (mode) => {
+        const isOn = mode !== 'off';
+        html.setAttribute('data-overlay', isOn ? 'on' : 'off');
+        stateText.textContent = isOn ? 'ON' : 'OFF';
+        toggleBtn.setAttribute('aria-pressed', String(isOn));
+      };
+
+      let initial = html.getAttribute('data-overlay') || 'on';
+      try {
+        const saved = localStorage.getItem('hud-overlay');
+        if (saved === 'on' || saved === 'off') initial = saved;
+      } catch (e) {}
+      applyOverlay(initial);
 
       toggleBtn.addEventListener('click', () => {
         const next = html.getAttribute('data-overlay') === 'on' ? 'off' : 'on';
-        html.setAttribute('data-overlay', next);
-        toggleBtn.textContent = next === 'on' ? '[ OVERLAY: ON ]' : '[ OVERLAY: OFF ]';
-        localStorage.setItem('hud-overlay', next);
+        applyOverlay(next);
+        try {
+          localStorage.setItem('hud-overlay', next);
+        } catch (e) {}
       });
 
-      // Live Cursor Reticle & Scroll Depth Readout
+      // Live Cursor Reticle & Scroll Depth Readout (cached maxScroll + rAF throttled)
       let mx = 0, my = 0;
+      let maxScroll = 1;
+      let rafPending = false;
       const pad = (n, len) => String(Math.max(0, Math.round(n))).padStart(len, '0');
+
+      const updateMaxScroll = () => {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      };
+
       const renderHud = () => {
-        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        rafPending = false;
         const z = (window.scrollY / maxScroll) * 100;
         hud.textContent = `X: ${pad(mx, 4)}  Y: ${pad(my, 4)}  Z: ${pad(z, 2)}%`;
       };
 
-      window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; renderHud(); }, { passive: true });
-      window.addEventListener('scroll', renderHud, { passive: true });
+      const scheduleRender = () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(renderHud);
+        }
+      };
+
+      window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
+      window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
+      window.addEventListener('scroll', scheduleRender, { passive: true });
+
+      updateMaxScroll();
       renderHud();
     })();
   </script>
