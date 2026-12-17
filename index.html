@@ -409,6 +409,48 @@
     .blog-title { font-weight: 500; transition: color 0.2s; }
     .blog-arrow { font-family: var(--mono); color: var(--muted); }
 
+    /* Lab Section */
+    .lab-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.2s ease, background-color 0.2s ease;
+    }
+    .lab-card:hover {
+      border-color: rgba(34, 211, 238, 0.45);
+      background-color: rgba(34, 211, 238, 0.03);
+    }
+    .lab-card:hover .lab-title { color: var(--accent); }
+    .lab-card-main { min-width: 0; }
+    .lab-title-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .lab-title {
+      font-weight: 500;
+      font-size: 1.02rem;
+      color: var(--text);
+      transition: color 0.2s ease;
+    }
+    .lab-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      line-height: 1.55;
+      max-width: 680px;
+    }
+    .lab-arrow {
+      font-family: var(--mono);
+      font-size: 1rem;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+
     /* Contact Form */
     .contact-intro {
       color: var(--muted);
@@ -589,6 +631,8 @@
       .gallery-grid { grid-template-columns: 1fr; gap: 16px; }
       .blog-item { grid-template-columns: 1fr; gap: 6px; padding: 16px 8px; }
       .blog-arrow { display: none; }
+      .lab-card { flex-direction: column; align-items: flex-start; gap: 10px; }
+      .lab-arrow { display: none; }
 
       /* Contact Form */
       .form-row { grid-template-columns: 1fr; }
@@ -646,7 +690,6 @@
           </p>
           <div class="btn-row">
             <a href="#blog" class="btn btn-primary">Read Field Notes</a>
-            <a href="/tools/lighting-advisor.html" class="btn btn-secondary">Lighting Advisor</a>
             <a href="#about" class="btn btn-secondary">About Me</a>
           </div>
         </div>
@@ -779,9 +822,28 @@
         </a>
       </div>
     </section>
+    <!-- Lab -->
+    <section id="lab">
+      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>04. Lab</h2>
+      <a href="/tools/lighting-advisor.html" class="roi-box lab-card">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="lab-card-main">
+          <div class="lab-title-row">
+            <span class="lab-title">Lighting &amp; Optical Readiness Advisor</span>
+            <span class="blog-tag hud-tag">LOCAL TOOL</span>
+          </div>
+          <p class="lab-desc">Client-side luminance, glare, and lighting-geometry analyzer. Runs locally in your browser; images never leave your device.</p>
+        </div>
+        <span class="lab-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+    </section>
+
     <!-- Contact -->
     <section id="contact">
-      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>04. Contact</h2>
+      <h2 class="section-label hud-tag"><span class="hud-prefix" aria-hidden="true">// </span>05. Contact</h2>
       <div class="roi-box">
         <span class="roi-corner roi-tl" aria-hidden="true"></span>
         <span class="roi-corner roi-tr" aria-hidden="true"></span>
@@ -825,6 +887,7 @@
         <span>© 2026 PARAS SYED ALI</span>
         <div class="footer-links">
           <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN ↗</a>
+          <a href="#lab">LAB</a>
           <a href="#contact">CONTACT</a>
           <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB ↗</a>
           <a href="/feed.xml">RSS ↗</a>
