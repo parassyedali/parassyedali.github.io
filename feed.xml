@@ -3,16 +3,16 @@
   <channel>
     <title>Paras Syed Ali — Field Notes</title>
     <link>https://parassyedali.com/</link>
-    <description>Notes on industrial machine vision, robotics, AI, and OMSCS.</description>
+    <description>Notes on industrial machine vision, AI, and automation.</description>
     <language>en-us</language>
     <atom:link href="https://parassyedali.com/feed.xml" rel="self" type="application/rss+xml" />
 
     <item>
-      <title>Why lighting geometry beats model tuning on the factory floor</title>
-      <link>https://parassyedali.com/#blog</link>
-      <guid>https://parassyedali.com/posts/lighting-geometry</guid>
-      <pubDate>Wed, 16 Dec 2026 12:00:00 PST</pubDate>
-      <description>Using Design of Experiments (DOE) to solve contrast issues optically before touching a neural network.</description>
+      <title>Why I Check Lighting Before Touching a Model</title>
+      <link>https://parassyedali.com/logs/lighting-before-models.html</link>
+      <guid isPermaLink="true">https://parassyedali.com/logs/lighting-before-models.html</guid>
+      <pubDate>Thu, 17 Dec 2026 00:00:00 -0600</pubDate>
+      <description>A practical field note on solving contrast, lighting geometry, and ambient variability at the sensor before tuning neural networks.</description>
     </item>
   </channel>
 </rss>
