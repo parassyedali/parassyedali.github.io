@@ -1,3 +1,8 @@
+
+lighting-advisor.html
+
+
+
 <!DOCTYPE html>
 <html lang="en" data-overlay="on">
 <head>
@@ -9,7 +14,6 @@
   <meta name="theme-color" content="#080B10" />
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
   <link rel="alternate" type="application/rss+xml" title="Paras Syed Ali Field Notes" href="https://parassyedali.com/feed.xml" />
-
   <!-- Open Graph / LinkedIn / iMessage -->
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="Paras Syed Ali" />
@@ -21,14 +25,12 @@
   <meta property="og:image:width" content="1200" />
   <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
-
   <!-- Twitter / X -->
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="Lighting &amp; Optical Readiness Advisor" />
   <meta name="twitter:description" content="Analyze exposure, clipping, uniformity, and luminance histogram locally in your browser before training a vision model." />
   <meta name="twitter:image" content="https://parassyedali.com/og-preview.jpg" />
   <meta name="twitter:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
-
   <script>
     try {
       const saved = localStorage.getItem('hud-overlay');
@@ -37,11 +39,9 @@
       }
     } catch (e) {}
   </script>
-
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-
   <style>
     :root {
       --bg: #080B10;
@@ -59,11 +59,9 @@
       --mono: 'JetBrains Mono', monospace;
       --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
     html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
     body { line-height: 1.6; overflow-x: clip; position: relative; min-height: 100vh; }
-
     .skip-link {
       position: absolute;
       left: -9999px;
@@ -80,7 +78,6 @@
     }
     .skip-link:focus,
     .skip-link:focus-visible { left: 16px; }
-
     a:focus-visible,
     button:focus-visible,
     input:focus-visible,
@@ -89,7 +86,6 @@
       outline-offset: 2px;
       border-radius: 3px;
     }
-
     .calibration-grid {
       position: fixed;
       inset: 0;
@@ -102,7 +98,6 @@
       background-size: 32px 32px, 128px 128px, 128px 128px;
       transition: opacity 0.25s ease;
     }
-
     html[data-overlay="off"] .calibration-grid,
     html[data-overlay="off"] .roi-corner,
     html[data-overlay="off"] #cursor-hud {
@@ -110,7 +105,6 @@
       pointer-events: none !important;
     }
     html[data-overlay="off"] .hud-prefix { display: none !important; }
-
     .container {
       max-width: 1040px;
       margin: 0 auto;
@@ -118,7 +112,6 @@
       position: relative;
       z-index: 1;
     }
-
     .roi-box { position: relative; background: var(--surface); border: 1px solid var(--border); padding: 22px; }
     .roi-corner {
       position: absolute;
@@ -133,7 +126,6 @@
     .roi-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
     .roi-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
     .roi-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
-
     /* Header / Nav */
     header {
       position: sticky;
@@ -193,7 +185,6 @@
       align-items: center;
     }
     .nav-links a:hover { color: var(--accent); }
-
     #overlay-toggle {
       order: 3;
       font-family: var(--mono);
@@ -219,7 +210,6 @@
       border-color: rgba(156, 163, 175, 0.3);
     }
     .toggle-label-short { display: none; }
-
     /* Main */
     main { padding: 36px 0 64px; }
     .back-link {
@@ -234,7 +224,6 @@
       min-height: 36px;
     }
     .back-link:hover { color: var(--accent); }
-
     .tool-header { margin-bottom: 20px; }
     .tool-meta {
       display: flex;
@@ -275,7 +264,6 @@
     }
     .tool-lead a { color: var(--accent); text-decoration: none; }
     .tool-lead a:hover { text-decoration: underline; }
-
     /* Controls */
     .controls-grid {
       display: grid;
@@ -306,7 +294,6 @@
     .drop-title { font-family: var(--mono); font-size: 0.8rem; color: var(--text); }
     .drop-sub { font-size: 0.78rem; color: var(--muted); }
     #file-input { display: none; }
-
     .field-label {
       display: block;
       font-family: var(--mono);
@@ -329,13 +316,11 @@
       margin-bottom: 14px;
     }
     .feature-input::placeholder { color: rgba(156, 163, 175, 0.65); }
-
     .badge-privacy.is-proxy {
       color: var(--amber);
       background: var(--amber-soft);
       border-color: rgba(245, 158, 11, 0.32);
     }
-
     .model-row {
       display: flex;
       align-items: center;
@@ -370,9 +355,29 @@
       transition: background-color 0.15s ease;
     }
     .run-critique-btn:hover { background: #67E8F9; }
-    .run-critique-btn:disabled { opacity: 0.6; cursor: wait; }
+    .run-critique-btn:disabled { opacity: 0.7; cursor: wait; }
     .run-critique-btn[hidden] { display: none; }
-
+    .run-critique-btn.is-loading::before {
+      content: "";
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      margin-right: 7px;
+      border: 2px solid rgba(4, 18, 22, 0.3);
+      border-top-color: #041216;
+      border-radius: 50%;
+      vertical-align: -2px;
+      animation: spin 0.7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .report-mode {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--green);
+      text-align: right;
+    }
+    .report-mode.is-loading { color: var(--amber); }
+    .report-mode.is-error { color: #F87171; }
     .sample-row {
       display: flex;
       flex-wrap: wrap;
@@ -396,7 +401,6 @@
       color: var(--accent);
       background: var(--accent-soft);
     }
-
     /* Workspace */
     .workspace-grid {
       display: grid;
@@ -439,7 +443,6 @@
       border-color: var(--accent);
       font-weight: 500;
     }
-
     .canvas-wrap {
       background: #04060A;
       border: 1px solid var(--border);
@@ -473,7 +476,6 @@
       margin-right: 5px;
       vertical-align: middle;
     }
-
     #hist-canvas {
       width: 100%;
       height: 156px;
@@ -483,7 +485,6 @@
       display: block;
       margin-bottom: 14px;
     }
-
     .metrics-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
@@ -531,7 +532,6 @@
       color: var(--muted);
       margin-top: 2px;
     }
-
     /* Report */
     .report-grid {
       display: grid;
@@ -563,7 +563,6 @@
     }
     .report-card ul { padding-left: 16px; display: flex; flex-direction: column; gap: 6px; }
     .report-card strong { color: var(--text); font-weight: 500; }
-
     .report-footer {
       margin-top: 16px;
       padding-top: 14px;
@@ -579,7 +578,6 @@
     }
     .report-footer a { color: var(--accent); text-decoration: none; }
     .report-footer a:hover { text-decoration: underline; }
-
     /* Footer */
     footer { padding: 36px 0 60px; border-top: 1px solid var(--border); }
     .footer-inner {
@@ -602,7 +600,6 @@
       align-items: center;
     }
     .footer-links a:hover { color: var(--accent); }
-
     #cursor-hud {
       position: fixed;
       bottom: 14px;
@@ -620,15 +617,12 @@
       transition: opacity 0.25s ease;
       backdrop-filter: blur(4px);
     }
-
     @media (hover: none), (pointer: coarse) { #cursor-hud { display: none; } }
-
     @media (max-width: 860px) {
       .controls-grid,
       .workspace-grid,
       .report-grid { grid-template-columns: 1fr; }
     }
-
     @media (max-width: 768px) {
       .container { padding: 0 16px; }
       main { padding: 24px 0 48px; }
@@ -659,11 +653,9 @@
       .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
       #cursor-hud { display: none; }
     }
-
     @media (max-width: 400px) {
       .metrics-grid { grid-template-columns: 1fr; }
     }
-
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto; }
       *, *::before, *::after {
@@ -676,7 +668,6 @@
 <body>
   <a href="#main" class="skip-link">Skip to main content</a>
   <div class="calibration-grid" aria-hidden="true"></div>
-
   <header>
     <div class="container">
       <nav aria-label="Primary">
@@ -689,16 +680,14 @@
           <a href="/#about">About</a>
           <a href="/#gallery">Frames</a>
           <a href="/#blog">Logs</a>
+          <a href="/#lab">Lab</a>
           <a href="/#contact">Contact</a>
-          <a href="/feed.xml" title="RSS Feed">RSS</a>
         </div>
       </nav>
     </div>
   </header>
-
   <main id="main" class="container">
     <a href="/" class="back-link">&larr; Back to Home</a>
-
     <section class="roi-box tool-header">
       <span class="roi-corner roi-tl" aria-hidden="true"></span>
       <span class="roi-corner roi-tr" aria-hidden="true"></span>
@@ -713,7 +702,6 @@
         Drop in an inspection frame or load a synthetic sample to check exposure, specular clipping, uniformity, and contrast before training a model. Pairs with <a href="/logs/lighting-before-models.html">Why I Check Lighting Before Touching a Model</a>.
       </p>
     </section>
-
     <section class="roi-box" style="margin-bottom: 20px;" aria-label="Image input controls">
       <span class="roi-corner roi-tl" aria-hidden="true"></span>
       <span class="roi-corner roi-tr" aria-hidden="true"></span>
@@ -728,7 +716,6 @@
           </div>
           <input id="file-input" type="file" accept="image/*" />
         </div>
-
         <div>
           <label for="model-select" class="field-label"><span class="hud-prefix" aria-hidden="true">// </span>Analysis Engine</label>
           <div class="model-row">
@@ -752,7 +739,6 @@
         </div>
       </div>
     </section>
-
     <section class="workspace-grid" aria-label="Preview and optical telemetry">
       <div class="roi-box">
         <span class="roi-corner roi-tl" aria-hidden="true"></span>
@@ -775,7 +761,6 @@
           <span id="frame-dims">640 &times; 400 px</span>
         </div>
       </div>
-
       <div class="roi-box">
         <span class="roi-corner roi-tl" aria-hidden="true"></span>
         <span class="roi-corner roi-tr" aria-hidden="true"></span>
@@ -820,7 +805,6 @@
         </div>
       </div>
     </section>
-
     <section class="roi-box" aria-label="Lighting and readiness report">
       <span class="roi-corner roi-tl" aria-hidden="true"></span>
       <span class="roi-corner roi-tr" aria-hidden="true"></span>
@@ -828,7 +812,7 @@
       <span class="roi-corner roi-br" aria-hidden="true"></span>
       <div class="panel-bar" style="margin-bottom: 14px;">
         <span class="panel-title"><span class="hud-prefix" aria-hidden="true">// </span>Structured Lighting &amp; Readiness Report</span>
-        <span id="report-mode" style="font-family: var(--mono); font-size: 0.66rem; color: var(--green);">Deterministic Engine</span>
+        <span id="report-mode" class="report-mode">Deterministic Engine</span>
       </div>
       <div class="report-grid">
         <div class="report-card amber">
@@ -850,7 +834,6 @@
       </div>
     </section>
   </main>
-
   <footer>
     <div class="container">
       <div class="footer-inner">
@@ -864,42 +847,35 @@
       </div>
     </div>
   </footer>
-
   <div id="cursor-hud" aria-hidden="true">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
-
   <script>
     (function () {
       // Optional future hook: point to a serverless VLM proxy (e.g. Cloudflare Worker + Gemini Flash).
       // Leave empty to keep everything 100% local in the browser.
       const VLM_ENDPOINT = "https://lighting-advisor-vlm.parassyedali.workers.dev";
       const MAX_WIDTH = 1024;
-
       // Overlay Toggle + Cursor HUD
       const html = document.documentElement;
       const toggleBtn = document.getElementById('overlay-toggle');
       const stateText = document.getElementById('overlay-state');
       const hud = document.getElementById('cursor-hud');
-
       const applyOverlay = (mode) => {
         const isOn = mode !== 'off';
         html.setAttribute('data-overlay', isOn ? 'on' : 'off');
         stateText.textContent = isOn ? 'ON' : 'OFF';
         toggleBtn.setAttribute('aria-pressed', String(isOn));
       };
-
       let initialOverlay = html.getAttribute('data-overlay') || 'on';
       try {
         const saved = localStorage.getItem('hud-overlay');
         if (saved === 'on' || saved === 'off') initialOverlay = saved;
       } catch (e) {}
       applyOverlay(initialOverlay);
-
       toggleBtn.addEventListener('click', () => {
         const next = html.getAttribute('data-overlay') === 'on' ? 'off' : 'on';
         applyOverlay(next);
         try { localStorage.setItem('hud-overlay', next); } catch (e) {}
       });
-
       let mx = 0, my = 0, maxScroll = 1, rafPending = false;
       const pad = (n, len) => String(Math.max(0, Math.round(n))).padStart(len, '0');
       const updateMaxScroll = () => {
@@ -919,7 +895,6 @@
       window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
       window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
       window.addEventListener('scroll', scheduleRender, { passive: true });
-
       // Optical Analyzer State
       const previewCanvas = document.getElementById('preview-canvas');
       const previewCtx = previewCanvas.getContext('2d', { willReadFrequently: true });
@@ -934,13 +909,11 @@
       const btnClean = document.getElementById('btn-clean');
       const btnClip = document.getElementById('btn-clip');
       const sampleButtons = Array.from(document.querySelectorAll('.sample-btn'));
-
       let cleanImageData = null;
       let latestMetrics = null;
       let latestSourceCanvas = null;
       let activeVlmController = null;
       let viewMode = 'clean';
-
       // Build deterministic synthetic sample images on offscreen Canvas
       function createSampleCanvas(kind) {
         const w = 640, h = 400;
@@ -948,7 +921,6 @@
         c.width = w;
         c.height = h;
         const ctx = c.getContext('2d');
-
         if (kind === 'glare') {
           // Brushed metal streaks + intense specular hotspot
           ctx.fillStyle = '#5c6470';
@@ -970,7 +942,6 @@
           ctx.moveTo(150, 290);
           ctx.lineTo(420, 140);
           ctx.stroke();
-
           // Blown-out specular glare blob
           const grad = ctx.createRadialGradient(355, 165, 10, 355, 165, 175);
           grad.addColorStop(0, 'rgba(255,255,255,1)');
@@ -991,7 +962,6 @@
           grad.addColorStop(1, '#030406');
           ctx.fillStyle = grad;
           ctx.fillRect(0, 0, w, h);
-
           // Engraved fiducial holes
           for (let i = 0; i < 4; i++) {
             const cx = 110 + i * 140;
@@ -1041,7 +1011,6 @@
         }
         return c;
       }
-
       function computeMetrics(imageData) {
         const { data, width, height } = imageData;
         const total = width * height;
@@ -1050,12 +1019,10 @@
         let sumSq = 0;
         let clipCount = 0;
         let crushCount = 0;
-
         const qSum = [0, 0, 0, 0];
         const qCount = [0, 0, 0, 0];
         const midX = width >> 1;
         const midY = height >> 1;
-
         for (let y = 0; y < height; y++) {
           const yOff = y * width;
           const qRow = y < midY ? 0 : 2;
@@ -1073,11 +1040,9 @@
             qCount[qIdx]++;
           }
         }
-
         const mean = sum / total;
         const variance = Math.max(0, sumSq / total - mean * mean);
         const rms = Math.sqrt(variance);
-
         const p2Target = total * 0.02;
         const p98Target = total * 0.98;
         let cum = 0, p2 = 0, p98 = 255, foundP2 = false;
@@ -1086,11 +1051,9 @@
           if (!foundP2 && cum >= p2Target) { p2 = i; foundP2 = true; }
           if (cum >= p98Target) { p98 = i; break; }
         }
-
         const qMeans = qSum.map((s, i) => (qCount[i] ? s / qCount[i] : mean));
         const qSpread = Math.max(...qMeans) - Math.min(...qMeans);
         const uniformity = Math.max(0, 100 - (qSpread / 255) * 100);
-
         return {
           width,
           height,
@@ -1106,13 +1069,11 @@
           hist,
         };
       }
-
       function renderPreview() {
         if (!cleanImageData) return;
         const { width, height, data } = cleanImageData;
         previewCanvas.width = width;
         previewCanvas.height = height;
-
         if (viewMode === 'clean') {
           previewCtx.putImageData(cleanImageData, 0, 0);
         } else {
@@ -1145,18 +1106,15 @@
         }
         document.getElementById('frame-dims').textContent = `${width} × ${height} px`;
       }
-
       function drawHistogram(m) {
         const w = histCanvas.width;
         const h = histCanvas.height;
         const padL = 8, padR = 8, padT = 14, padB = 22;
         const plotW = w - padL - padR;
         const plotH = h - padT - padB;
-
         histCtx.clearRect(0, 0, w, h);
         histCtx.fillStyle = '#04060A';
         histCtx.fillRect(0, 0, w, h);
-
         // Subtle gridlines
         histCtx.strokeStyle = 'rgba(255,255,255,0.06)';
         histCtx.lineWidth = 1;
@@ -1174,11 +1132,9 @@
           histCtx.lineTo(x, padT + plotH);
           histCtx.stroke();
         }
-
         // Normalize by 99th-percentile bin so single giant clip spikes don't flatten the curve
         const sortedBins = Array.from(m.hist).sort((a, b) => a - b);
         const maxBin = Math.max(1, sortedBins[253] || sortedBins[255]);
-
         const barW = plotW / 256;
         for (let i = 0; i < 256; i++) {
           const v = Math.min(1, m.hist[i] / maxBin);
@@ -1193,7 +1149,6 @@
           }
           histCtx.fillRect(x, padT + plotH - bh, Math.max(1.2, barW), bh);
         }
-
         // p2 / p98 dashed markers
         histCtx.save();
         histCtx.setLineDash([3, 3]);
@@ -1208,7 +1163,6 @@
         histCtx.lineTo(xP98, padT + plotH);
         histCtx.stroke();
         histCtx.restore();
-
         // Axis labels
         histCtx.fillStyle = '#9CA3AF';
         histCtx.font = '10px "JetBrains Mono", monospace';
@@ -1218,20 +1172,17 @@
         histCtx.fillText('128', padL + plotW / 2, h - 6);
         histCtx.textAlign = 'right';
         histCtx.fillText('255', w - padR, h - 6);
-
         histCtx.fillStyle = '#10B981';
         histCtx.textAlign = 'left';
         histCtx.fillText(`p2:${m.p2}`, padL + 4, 11);
         histCtx.textAlign = 'right';
         histCtx.fillText(`p98:${m.p98}`, w - padR - 4, 11);
       }
-
       function setStatus(id, label, cls) {
         const el = document.getElementById(id);
         el.textContent = label;
         el.className = `metric-status ${cls}`;
       }
-
       function renderMetricsAndReport(m) {
         document.getElementById('val-mean').textContent = `${m.mean.toFixed(1)} / 255`;
         setStatus(
@@ -1239,7 +1190,6 @@
           m.mean >= 85 && m.mean <= 175 ? 'OK' : (m.mean >= 55 && m.mean <= 205 ? 'WARN' : 'RISK'),
           m.mean >= 85 && m.mean <= 175 ? 'st-ok' : (m.mean >= 55 && m.mean <= 205 ? 'st-warn' : 'st-risk')
         );
-
         document.getElementById('val-dr').textContent = `${m.dynamicRange}`;
         document.getElementById('hint-dr').textContent = `p2=${m.p2} to p98=${m.p98} (target ≥ 140)`;
         setStatus(
@@ -1247,21 +1197,18 @@
           m.dynamicRange >= 140 ? 'OK' : (m.dynamicRange >= 90 ? 'WARN' : 'RISK'),
           m.dynamicRange >= 140 ? 'st-ok' : (m.dynamicRange >= 90 ? 'st-warn' : 'st-risk')
         );
-
         document.getElementById('val-clip').textContent = `${m.clipPct.toFixed(2)}%`;
         setStatus(
           'st-clip',
           m.clipPct < 1.0 ? 'OK' : (m.clipPct < 4.0 ? 'WARN' : 'RISK'),
           m.clipPct < 1.0 ? 'st-ok' : (m.clipPct < 4.0 ? 'st-warn' : 'st-risk')
         );
-
         document.getElementById('val-crush').textContent = `${m.crushPct.toFixed(2)}%`;
         setStatus(
           'st-crush',
           m.crushPct < 2.0 ? 'OK' : (m.crushPct < 8.0 ? 'WARN' : 'RISK'),
           m.crushPct < 2.0 ? 'st-ok' : (m.crushPct < 8.0 ? 'st-warn' : 'st-risk')
         );
-
         document.getElementById('val-uni').textContent = `${m.uniformity.toFixed(1)} / 100`;
         document.getElementById('hint-uni').textContent = `Spread: ${m.qSpread.toFixed(1)} (target ≥ 85)`;
         setStatus(
@@ -1269,14 +1216,12 @@
           m.uniformity >= 85 ? 'OK' : (m.uniformity >= 70 ? 'WARN' : 'RISK'),
           m.uniformity >= 85 ? 'st-ok' : (m.uniformity >= 70 ? 'st-warn' : 'st-risk')
         );
-
         document.getElementById('val-rms').textContent = `${m.rms.toFixed(1)}`;
         setStatus(
           'st-rms',
           m.rms >= 45 ? 'OK' : (m.rms >= 28 ? 'WARN' : 'RISK'),
           m.rms >= 45 ? 'st-ok' : (m.rms >= 28 ? 'st-warn' : 'st-risk')
         );
-
         // Structured Report
         const target = (featureInput.value || '').trim().toLowerCase();
         const hurting = [];
@@ -1295,7 +1240,6 @@
         if (!hurting.length) {
           hurting.push('Exposure, clipping, and quadrant balance look healthy across global pixel stats. Verify local defect-to-background contrast inside your ROI.');
         }
-
         const ul = document.getElementById('report-hurting');
         ul.innerHTML = '';
         hurting.forEach((htmlStr) => {
@@ -1303,7 +1247,6 @@
           li.innerHTML = htmlStr;
           ul.appendChild(li);
         });
-
         let geomHtml = '';
         if (/hole|outline|silhouette|dimension|width|gap|contour|edge/.test(target)) {
           geomHtml = '<strong>Backlight:</strong> Silhouettes outer edges, holes, and gaps at maximum contrast, eliminating surface-finish variation.';
@@ -1317,7 +1260,6 @@
           geomHtml = '<strong>Brightfield (wavelength-matched):</strong> Use diffused direct light plus a narrow bandpass filter to stabilize printed marks or matte features against ambient shift.';
         }
         document.getElementById('report-geometry').innerHTML = geomHtml;
-
         let cvHtml = '';
         if (m.clipPct < 1.0 && m.crushPct < 2.0 && m.rms >= 40 && m.uniformity >= 80) {
           cvHtml = '<strong>Start with classic CV.</strong> Global optics look clean enough to try a threshold, blob filter, or edge caliper first before labeling a dataset for a neural network.';
@@ -1326,7 +1268,6 @@
         }
         document.getElementById('report-cv').innerHTML = cvHtml;
       }
-
       function analyzeCanvasSource(sourceCanvas, labelText) {
         let w = sourceCanvas.width;
         let h = sourceCanvas.height;
@@ -1340,25 +1281,21 @@
         off.height = h;
         const offCtx = off.getContext('2d', { willReadFrequently: true });
         offCtx.drawImage(sourceCanvas, 0, 0, w, h);
-
         cleanImageData = offCtx.getImageData(0, 0, w, h);
         latestMetrics = computeMetrics(cleanImageData);
         latestSourceCanvas = off;
-
         document.getElementById('frame-label').innerHTML = `<span class="hud-prefix" aria-hidden="true">// </span>${labelText}`;
         renderPreview();
         drawHistogram(latestMetrics);
         renderMetricsAndReport(latestMetrics);
         updateMaxScroll();
-
         // Never auto-send images over the network; user explicitly opts in via Run Critique.
         if (modelSelect.value !== 'local') {
-          document.getElementById('report-mode').textContent = 'Deterministic ready (click Run Critique)';
+          setReportMode('Deterministic ready (click Run Critique)', 'loading');
         } else {
-          document.getElementById('report-mode').textContent = 'Deterministic Engine';
+          setReportMode('Deterministic Engine', 'ok');
         }
       }
-
       function applyVlmResult(data) {
         if (!data || !Array.isArray(data.issues) || !data.issues.length) return;
         const ul = document.getElementById('report-hurting');
@@ -1368,19 +1305,21 @@
           li.textContent = String(line);
           ul.appendChild(li);
         });
-
         const geomEl = document.getElementById('report-geometry');
         geomEl.textContent = '';
         const strong = document.createElement('strong');
         strong.textContent = `${data.geometry || 'Recommended Geometry'}: `;
         geomEl.appendChild(strong);
         geomEl.appendChild(document.createTextNode(String(data.geometryReason || '')));
-
         document.getElementById('report-cv').textContent = String(data.cvVsAi || '');
         const label = data.modelLabel || data.model || 'VLM';
-        document.getElementById('report-mode').textContent = `Deterministic + ${label}`;
+        setReportMode(`Deterministic + ${label}`, 'ok');
       }
-
+      function setReportMode(text, state) {
+        const modeEl = document.getElementById('report-mode');
+        modeEl.textContent = text;
+        modeEl.className = 'report-mode' + (state === 'loading' ? ' is-loading' : state === 'error' ? ' is-error' : '');
+      }
       function syncModelUi() {
         const isLocal = modelSelect.value === 'local';
         runCritiqueBtn.hidden = isLocal;
@@ -1391,27 +1330,26 @@
         if (isLocal) {
           if (activeVlmController) activeVlmController.abort();
           if (latestMetrics) renderMetricsAndReport(latestMetrics);
-          document.getElementById('report-mode').textContent = 'Deterministic Engine';
+          setReportMode('Deterministic Engine', 'ok');
         } else {
-          document.getElementById('report-mode').textContent = 'Deterministic ready (click Run Critique)';
+          setReportMode('Deterministic ready (click Run Critique)', 'loading');
         }
       }
-
       async function requestVlmCritique(canvasEl, metrics) {
         const selectedModel = modelSelect.value;
-        const modeEl = document.getElementById('report-mode');
         if (selectedModel === 'local') return;
         if (!VLM_ENDPOINT) {
-          modeEl.textContent = 'Local mode only (VLM_ENDPOINT not configured yet)';
+          setReportMode('Local mode only (VLM_ENDPOINT not configured yet)', 'error');
           return;
         }
         if (!canvasEl || !metrics) return;
-
         if (activeVlmController) activeVlmController.abort();
         activeVlmController = new AbortController();
         runCritiqueBtn.disabled = true;
-        modeEl.textContent = `Running ${modelSelect.options[modelSelect.selectedIndex].text.split(' (')[0]}...`;
-
+        runCritiqueBtn.classList.add('is-loading');
+        runCritiqueBtn.textContent = 'Analyzing...';
+        const shortName = modelSelect.options[modelSelect.selectedIndex].text.split(' (')[0];
+        setReportMode(`Running ${shortName}...`, 'loading');
         try {
           const imageDataUrl = canvasEl.toDataURL('image/jpeg', 0.82);
           const res = await fetch(VLM_ENDPOINT, {
@@ -1437,18 +1375,21 @@
           });
           const payload = await res.json().catch(() => ({}));
           if (!res.ok) {
-            modeEl.textContent = payload.error ? `VLM unavailable: ${payload.error}` : `VLM HTTP ${res.status}`;
+            const base = payload.error || `VLM HTTP ${res.status}`;
+            const msg = payload.detail ? `${base} (${payload.detail})` : base;
+            setReportMode(msg, 'error');
             return;
           }
           applyVlmResult(payload);
         } catch (err) {
           if (err && err.name === 'AbortError') return;
-          modeEl.textContent = 'Deterministic Engine (VLM unreachable)';
+          setReportMode('Deterministic Engine (VLM unreachable)', 'error');
         } finally {
           runCritiqueBtn.disabled = false;
+          runCritiqueBtn.classList.remove('is-loading');
+          runCritiqueBtn.textContent = 'Run Critique';
         }
       }
-
       function loadSample(kind, btn) {
         sampleButtons.forEach((b) => b.classList.toggle('active', b === btn));
         const names = {
@@ -1458,7 +1399,6 @@
         };
         analyzeCanvasSource(createSampleCanvas(kind), names[kind] || 'Sample Frame');
       }
-
       function handleFile(file) {
         if (!file || !file.type.startsWith('image/')) return;
         sampleButtons.forEach((b) => b.classList.remove('active'));
@@ -1470,19 +1410,16 @@
         };
         img.src = url;
       }
-
       // Wire events
       modelSelect.addEventListener('change', syncModelUi);
       runCritiqueBtn.addEventListener('click', () => requestVlmCritique(latestSourceCanvas, latestMetrics));
       syncModelUi();
-
       sampleButtons.forEach((btn) => {
         btn.addEventListener('click', () => loadSample(btn.dataset.sample, btn));
       });
       featureInput.addEventListener('input', () => {
         if (latestMetrics) renderMetricsAndReport(latestMetrics);
       });
-
       btnClean.addEventListener('click', () => {
         viewMode = 'clean';
         btnClean.classList.add('active');
@@ -1499,7 +1436,6 @@
         btnClean.setAttribute('aria-pressed', 'false');
         renderPreview();
       });
-
       dropZone.addEventListener('click', () => fileInput.click());
       dropZone.addEventListener('keydown', (e) => {
         if (e.key === 'Enter' || e.key === ' ') {
@@ -1518,7 +1454,6 @@
         dropZone.classList.remove('drag-over');
         handleFile(e.dataTransfer.files[0]);
       });
-
       // Default load: Specular Glare sample so the tool is immediately interactive
       loadSample('glare', sampleButtons[0]);
       updateMaxScroll();
@@ -1528,3 +1463,4 @@
   <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script><!-- End Cloudflare Web Analytics -->
 </body>
 </html>
+Displaying lighting-advisor.html.
