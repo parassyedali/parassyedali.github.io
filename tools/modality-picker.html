@@ -1,0 +1,706 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D vs. Stereo vs. 2D Picker — Optical Modality Lab</title>
+  <meta name="description" content="Single-screen optical modality picker: choose the right technique among 3D Laser Triangulation, Photometric Stereo, and 2D Darkfield.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23080B10' stroke='%2322D3EE' stroke-opacity='0.45' stroke-width='1.5'/%3E%3Cpath d='M8 22l8-12 8 12' fill='none' stroke='%2310B981' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3Ccircle cx='16' cy='10' r='2.2' fill='%2322D3EE'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080B10;
+      --card: #0F141D;
+      --card-elevated: #131A26;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-hover: rgba(148, 163, 184, 0.34);
+      --text: #E2E8F0;
+      --text-strong: #F8FAFC;
+      --muted: #94A3B8;
+      --dim: #64748B;
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --cyan-border: rgba(34, 211, 238, 0.48);
+      --emerald: #10B981;
+      --emerald-soft: rgba(16, 185, 129, 0.12);
+      --emerald-border: rgba(16, 185, 129, 0.38);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.1);
+      --rose: #F43F5E;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+      overflow-x: hidden;
+      min-height: 100vh;
+    }
+
+    body {
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.06) 0%, transparent 52%),
+        linear-gradient(to right, rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 0 16px;
+    }
+
+    /* Compact Header */
+    header {
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 11, 16, 0.85);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .header-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      height: 52px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--muted);
+      text-decoration: none;
+      font-family: var(--mono);
+      font-size: 12px;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      padding: 6px 10px 6px 6px;
+      border-radius: 6px;
+      transition: color 0.16s ease, background 0.16s ease;
+      white-space: nowrap;
+    }
+
+    .back-link:hover, .back-link:focus-visible {
+      color: var(--cyan);
+      background: rgba(34, 211, 238, 0.08);
+      outline: none;
+    }
+
+    .hud-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Main Content */
+    main {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: 36px 0 48px;
+    }
+
+    .intro {
+      margin-bottom: 28px;
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin: 0 0 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.55rem, 4.5vw, 2.15rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.18;
+      color: var(--text-strong);
+      margin: 0;
+    }
+
+    /* Hero Output Card */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 26px 24px 22px;
+      margin-bottom: 28px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 18px 40px -24px rgba(0, 0, 0, 0.8);
+      transition: border-color 0.25s ease;
+    }
+
+    .hero-card::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 2px;
+      background: linear-gradient(90deg, var(--emerald), var(--cyan));
+      opacity: 0.9;
+    }
+
+    .hero-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+
+    .badge-best {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--emerald);
+      background: var(--emerald-soft);
+      border: 1px solid var(--emerald-border);
+      border-radius: 999px;
+      padding: 4px 11px;
+    }
+
+    .badge-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--emerald);
+      box-shadow: 0 0 8px var(--emerald);
+    }
+
+    .modality-code {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+      letter-spacing: 0.04em;
+    }
+
+    .hero-heading {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .modality-icon {
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.22);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--cyan);
+    }
+
+    .winner-title {
+      font-size: clamp(1.3rem, 3.8vw, 1.7rem);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      color: var(--text-strong);
+      margin: 0;
+    }
+
+    .reasons {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .reason-row {
+      display: grid;
+      grid-template-columns: 78px 1fr;
+      gap: 10px;
+      align-items: baseline;
+      font-size: 14.5px;
+      line-height: 1.55;
+      color: var(--text);
+    }
+
+    .reason-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.07em;
+      text-transform: uppercase;
+    }
+
+    .label-win {
+      color: var(--emerald);
+    }
+
+    .label-watch {
+      color: var(--amber);
+    }
+
+    .hero-footer {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(148, 163, 184, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .runner-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(148, 163, 184, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.14);
+      border-radius: 999px;
+      padding: 4px 10px;
+      max-width: 100%;
+    }
+
+    .runner-pill span {
+      color: var(--dim);
+    }
+
+    .fade-in {
+      animation: cardSwap 0.2s ease;
+    }
+
+    @keyframes cardSwap {
+      from {
+        opacity: 0.55;
+        transform: translateY(3px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .group-label {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 500;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .step-num {
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .opt-btn {
+      appearance: none;
+      -webkit-appearance: none;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      color: var(--muted);
+      font-family: var(--sans);
+      font-size: 13.5px;
+      font-weight: 500;
+      line-height: 1.3;
+      padding: 13px 12px;
+      text-align: left;
+      cursor: pointer;
+      transition: background 0.16s ease, border-color 0.16s ease, color 0.16s ease, box-shadow 0.16s ease;
+      display: flex;
+      flex-direction: column;
+      gap: 3px;
+      min-width: 0;
+    }
+
+    .opt-btn:hover {
+      border-color: var(--border-hover);
+      color: var(--text-strong);
+      background: var(--card-elevated);
+    }
+
+    .opt-btn:focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 2px;
+    }
+
+    .opt-btn[aria-pressed="true"] {
+      background: var(--cyan-soft);
+      border-color: var(--cyan-border);
+      color: var(--text-strong);
+      box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.15) inset;
+    }
+
+    .opt-sub {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 400;
+      color: var(--dim);
+    }
+
+    .opt-btn[aria-pressed="true"] .opt-sub {
+      color: var(--cyan);
+    }
+
+    /* Compact Mobile Footer */
+    footer {
+      border-top: 1px solid rgba(148, 163, 184, 0.08);
+      padding: 16px 0 24px;
+      text-align: center;
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--dim);
+    }
+
+    @media (max-width: 560px) {
+      main {
+        padding: 24px 0 36px;
+        justify-content: flex-start;
+      }
+
+      .intro {
+        margin-bottom: 20px;
+      }
+
+      .hero-card {
+        padding: 20px 18px 18px;
+        margin-bottom: 22px;
+      }
+
+      .btn-row {
+        grid-template-columns: 1fr;
+      }
+
+      .opt-btn {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+        padding: 12px 14px;
+        font-size: 14px;
+      }
+
+      .reason-row {
+        grid-template-columns: 1fr;
+        gap: 3px;
+        font-size: 14px;
+      }
+    }
+
+    @media (max-width: 340px) {
+      .wrap {
+        padding: 0 12px;
+      }
+
+      .hud-tag {
+        display: none;
+      }
+
+      .hero-card {
+        padding: 16px 14px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-inner">
+      <a href="../index.html#lab" class="back-link">&larr; Back to Lab</a>
+      <span class="hud-tag">LAB // MODALITY PICKER</span>
+    </div>
+  </header>
+
+  <main>
+    <div class="wrap">
+      <div class="intro">
+        <p class="eyebrow">3D vs. Stereo vs. 2D</p>
+        <h1>Which optical technique fits this defect?</h1>
+      </div>
+
+      <section class="hero-card" id="heroCard" aria-live="polite" aria-atomic="true">
+        <div class="hero-top">
+          <span class="badge-best"><span class="badge-dot" aria-hidden="true"></span>Best Fit</span>
+          <span class="modality-code" id="modalityCode">DEFECT: HEIGHT &bull; &lt; 10 &micro;m</span>
+        </div>
+
+        <div class="hero-heading">
+          <div class="modality-icon" id="modalityIcon" aria-hidden="true"></div>
+          <h2 class="winner-title" id="winnerTitle">3D Laser Triangulation</h2>
+        </div>
+
+        <div class="reasons">
+          <div class="reason-row">
+            <span class="reason-label label-win">Why it wins</span>
+            <span id="whyWins">Measures true calibrated Z-height directly down to single-digit microns without relying on surface lighting contrast.</span>
+          </div>
+          <div class="reason-row">
+            <span class="reason-label label-watch">Watch out</span>
+            <span id="watchOut">Specular glare and steep walls can create dropout or shadow pockets that require careful sensor angling.</span>
+          </div>
+        </div>
+
+        <div class="hero-footer">
+          <div class="runner-pill" id="runnerPill">
+            <span>Runner-up:</span> <strong id="runnerUp" style="font-weight:500;color:var(--muted);">Photometric Stereo</strong>
+          </div>
+        </div>
+      </section>
+
+      <div class="controls">
+        <div class="control-group" role="group" aria-labelledby="lbl-defect">
+          <div class="group-label" id="lbl-defect">
+            <span class="step-num">01</span> What are you inspecting?
+          </div>
+          <div class="btn-row">
+            <button type="button" class="opt-btn" data-group="defect" data-value="height" aria-pressed="true">
+              <span>Height / Step / Volume</span>
+              <span class="opt-sub">Z-geometry</span>
+            </button>
+            <button type="button" class="opt-btn" data-group="defect" data-value="surface" aria-pressed="false">
+              <span>Subtle Dents / Scratches</span>
+              <span class="opt-sub">Slope &amp; relief</span>
+            </button>
+            <button type="button" class="opt-btn" data-group="defect" data-value="edge" aria-pressed="false">
+              <span>Edge / Presence / FOD</span>
+              <span class="opt-sub">Edges &amp; debris</span>
+            </button>
+          </div>
+        </div>
+
+        <div class="control-group" role="group" aria-labelledby="lbl-precision">
+          <div class="group-label" id="lbl-precision">
+            <span class="step-num">02</span> Target precision
+          </div>
+          <div class="btn-row">
+            <button type="button" class="opt-btn" data-group="precision" data-value="fine" aria-pressed="true">
+              <span>Fine</span>
+              <span class="opt-sub">&lt; 10 &micro;m</span>
+            </button>
+            <button type="button" class="opt-btn" data-group="precision" data-value="medium" aria-pressed="false">
+              <span>Medium</span>
+              <span class="opt-sub">10&ndash;50 &micro;m</span>
+            </button>
+            <button type="button" class="opt-btn" data-group="precision" data-value="coarse" aria-pressed="false">
+              <span>Coarse</span>
+              <span class="opt-sub">&gt; 50 &micro;m</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <footer>
+    <div class="wrap">Single-purpose optical selection aid &bull; No client-side tracking</div>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var ICONS = {
+        laser: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 18l7-11 7 11"/><path d="M3 18h18"/><circle cx="12" cy="7" r="1.5" fill="currentColor" stroke="none"/></svg>',
+        stereo: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3"/><path d="M4.9 4.9l2.1 2.1M17 17l2.1 2.1M19.1 4.9L17 7M7 17l-2.1 2.1"/></svg>',
+        darkfield: '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2 16h20"/><path d="M4 11l6 5M20 11l-6 5"/><circle cx="12" cy="15" r="1.5" fill="currentColor" stroke="none"/></svg>'
+      };
+
+      var LABELS = {
+        defect: {
+          height: 'HEIGHT / STEP',
+          surface: 'DENTS / SCRATCHES',
+          edge: 'EDGE / FOD'
+        },
+        precision: {
+          fine: '< 10 \u00b5m',
+          medium: '10\u201350 \u00b5m',
+          coarse: '> 50 \u00b5m'
+        }
+      };
+
+      var RECOMMENDATIONS = {
+        'height:fine': {
+          title: '3D Laser Triangulation',
+          icon: 'laser',
+          why: 'Measures true calibrated Z-height directly down to single-digit microns without relying on ambient lighting contrast.',
+          watch: 'Specular glare and steep walls can create dropout or shadow pockets that require careful sensor angling.',
+          runnerUp: 'Chromatic confocal'
+        },
+        'height:medium': {
+          title: '3D Laser Triangulation',
+          icon: 'laser',
+          why: 'Delivers repeatable absolute height, step, and volume data across production tolerances at high inline scan speeds.',
+          watch: 'Mirror-like surfaces cause laser reflections and steep features create occlusion unless you angle or dual-head.',
+          runnerUp: 'Photometric Stereo'
+        },
+        'height:coarse': {
+          title: '3D Laser Triangulation',
+          icon: 'laser',
+          why: 'Generous stand-off and Z-range capture full profiles, steps, and volumes cleanly at high line rates.',
+          watch: 'Wide fields of view trade away fine lateral resolution and widen triangulation dead zones near tall edges.',
+          runnerUp: '2D Darkfield'
+        },
+        'surface:fine': {
+          title: 'Photometric Stereo',
+          icon: 'stereo',
+          why: 'Separates surface slope from albedo to pull micro-dents and hairline scratches cleanly out of busy surface textures.',
+          watch: 'Outputs relative slope and curvature rather than true calibrated Z-depth, and requires tight motion control.',
+          runnerUp: '2D Darkfield'
+        },
+        'surface:medium': {
+          title: 'Photometric Stereo',
+          icon: 'stereo',
+          why: 'Multi-angle lighting isolates shallow dents and scratches while ignoring ink, stains, and surface discoloration.',
+          watch: 'Sequential strobe captures can smear on fast-moving parts if synchronization or exposure lags.',
+          runnerUp: '3D Laser Triangulation'
+        },
+        'surface:coarse': {
+          title: 'Photometric Stereo',
+          icon: 'stereo',
+          why: 'High-contrast normal maps make broad, shallow dings pop reliably across matte, brushed, or textured surfaces.',
+          watch: 'Provides qualitative tilt rather than absolute depth; switch to 3D if you must enforce a hard Z-limit.',
+          runnerUp: '2D Darkfield'
+        },
+        'edge:fine': {
+          title: '2D Darkfield',
+          icon: 'darkfield',
+          why: 'Low-angle grazing light bounces micro-debris, fibers, and sharp burrs bright against an otherwise dark background.',
+          watch: 'Flat surfaces disappear into black, so height changes and soft albedo shifts will not register.',
+          runnerUp: 'Photometric Stereo'
+        },
+        'edge:medium': {
+          title: '2D Darkfield',
+          icon: 'darkfield',
+          why: 'Single-shot optical contrast catches edges, burrs, and FOD fast with minimal compute or calibration overhead.',
+          watch: 'Background grain or stray scratches can mimic FOD, and curved parts demand well-matched light-ring geometry.',
+          runnerUp: 'Photometric Stereo'
+        },
+        'edge:coarse': {
+          title: '2D Darkfield',
+          icon: 'darkfield',
+          why: 'Fastest, lowest-cost option for spotting large debris, missing features, and crisp edges across wide fields of view.',
+          watch: 'Delivers zero Z-height data, so it cannot verify whether a present part is actually seated flush.',
+          runnerUp: '3D Laser Triangulation'
+        }
+      };
+
+      var state = {
+        defect: 'height',
+        precision: 'fine'
+      };
+
+      var heroCard = document.getElementById('heroCard');
+      var modalityCode = document.getElementById('modalityCode');
+      var modalityIcon = document.getElementById('modalityIcon');
+      var winnerTitle = document.getElementById('winnerTitle');
+      var whyWins = document.getElementById('whyWins');
+      var watchOut = document.getElementById('watchOut');
+      var runnerUp = document.getElementById('runnerUp');
+      var buttons = document.querySelectorAll('.opt-btn');
+
+      function render(animate) {
+        var key = state.defect + ':' + state.precision;
+        var rec = RECOMMENDATIONS[key];
+        if (!rec) return;
+
+        modalityCode.textContent = LABELS.defect[state.defect] + ' \u2022 ' + LABELS.precision[state.precision];
+        modalityIcon.innerHTML = ICONS[rec.icon];
+        winnerTitle.textContent = rec.title;
+        whyWins.textContent = rec.why;
+        watchOut.textContent = rec.watch;
+        runnerUp.textContent = rec.runnerUp;
+
+        for (var i = 0; i < buttons.length; i++) {
+          var btn = buttons[i];
+          var group = btn.getAttribute('data-group');
+          var val = btn.getAttribute('data-value');
+          btn.setAttribute('aria-pressed', state[group] === val ? 'true' : 'false');
+        }
+
+        if (animate) {
+          heroCard.classList.remove('fade-in');
+          void heroCard.offsetWidth;
+          heroCard.classList.add('fade-in');
+        }
+      }
+
+      for (var i = 0; i < buttons.length; i++) {
+        buttons[i].addEventListener('click', function () {
+          var group = this.getAttribute('data-group');
+          var val = this.getAttribute('data-value');
+          if (state[group] === val) return;
+          state[group] = val;
+          render(true);
+        });
+      }
+
+      render(false);
+    })();
+  </script>
+
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script>
+  <!-- End Cloudflare Web Analytics -->
+</body>
+</html>

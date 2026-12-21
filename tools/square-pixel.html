@@ -1,0 +1,1007 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Square-Pixel Calculator — 3D Laser Profiling</title>
+  <meta name="description" content="Calculate the scan rate required for square 1:1 pixels on a 3D laser profiler.">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080B10'/%3E%3Crect x='2' y='2' width='28' height='28' rx='5' fill='none' stroke='%2322D3EE' stroke-opacity='0.35'/%3E%3Crect x='8' y='8' width='6' height='6' rx='1' fill='%2322D3EE'/%3E%3Crect x='18' y='8' width='6' height='6' rx='1' fill='%2310B981'/%3E%3Crect x='8' y='18' width='6' height='6' rx='1' fill='%2310B981'/%3E%3Crect x='18' y='18' width='6' height='6' rx='1' fill='%2322D3EE'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080B10;
+      --card: #0F141D;
+      --card-elevated: #131926;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-subtle: rgba(148, 163, 184, 0.09);
+      --text: #F1F5F9;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --cyan: #22D3EE;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --status: var(--emerald);
+      --status-bg: rgba(16, 185, 129, 0.12);
+      --status-border: rgba(16, 185, 129, 0.34);
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+    }
+
+    body {
+      min-height: 100dvh;
+      background-color: var(--bg);
+      background-image:
+        radial-gradient(ellipse 65% 45% at 50% -10%, rgba(34, 211, 238, 0.08), transparent 70%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+      overflow-x: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .topbar {
+      width: 100%;
+      border-bottom: 1px solid var(--border);
+      background: rgba(8, 11, 16, 0.82);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 10;
+    }
+
+    .topbar-inner {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0.75rem 1rem;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      color: var(--text-muted);
+      text-decoration: none;
+      font-size: 0.8125rem;
+      font-weight: 500;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      border: 1px solid transparent;
+      transition: color 150ms ease, border-color 150ms ease, background-color 150ms ease;
+      white-space: nowrap;
+    }
+
+    .back-link:hover,
+    .back-link:focus-visible {
+      color: var(--cyan);
+      border-color: var(--border);
+      background: rgba(34, 211, 238, 0.06);
+      outline: none;
+    }
+
+    .tool-tag {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      font-weight: 500;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      padding: 0.25rem 0.55rem;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      border-radius: 999px;
+      background: rgba(34, 211, 238, 0.06);
+      white-space: nowrap;
+    }
+
+    .main {
+      flex: 1;
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 2rem 1rem 2.5rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 1.5rem;
+    }
+
+    .hero-head {
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+    }
+
+    .hero-head h1 {
+      font-size: clamp(1.45rem, 3.6vw, 2rem);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.2;
+      color: var(--text);
+    }
+
+    .hero-question {
+      font-size: clamp(0.925rem, 2.2vw, 1.025rem);
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .hud-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 1rem;
+      align-items: stretch;
+    }
+
+    @media (min-width: 760px) {
+      .main {
+        padding: 2.5rem 1.5rem 3rem;
+        gap: 1.75rem;
+      }
+
+      .hud-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+        gap: 1.25rem;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 1.25rem;
+      min-width: 0;
+    }
+
+    @media (min-width: 480px) {
+      .card {
+        padding: 1.5rem;
+      }
+    }
+
+    .controls-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 1.35rem;
+    }
+
+    .control-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.25rem;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .control-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+    }
+
+    .control-label {
+      font-size: 0.875rem;
+      font-weight: 500;
+      color: var(--text);
+      display: inline-flex;
+      align-items: baseline;
+      gap: 0.35rem;
+      min-width: 0;
+    }
+
+    .control-symbol {
+      font-family: var(--font-mono);
+      font-size: 0.8125rem;
+      color: var(--cyan);
+      font-weight: 600;
+    }
+
+    .num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.35rem;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.3rem 0.5rem;
+      transition: border-color 150ms ease;
+      flex-shrink: 0;
+    }
+
+    .num-wrap:focus-within {
+      border-color: var(--cyan);
+    }
+
+    .num-input {
+      width: 4.25rem;
+      background: transparent;
+      border: none;
+      color: var(--text);
+      font-family: var(--font-mono);
+      font-size: 0.875rem;
+      font-weight: 600;
+      text-align: right;
+      outline: none;
+      font-variant-numeric: tabular-nums;
+      -moz-appearance: textfield;
+    }
+
+    .num-input::-webkit-outer-spin-button,
+    .num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .unit {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+      white-space: nowrap;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.18);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover,
+    input[type="range"]:focus-visible::-webkit-slider-thumb {
+      transform: scale(1.1);
+      box-shadow: 0 0 0 4px rgba(34, 211, 238, 0.22);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.25);
+      cursor: pointer;
+      transition: transform 120ms ease, box-shadow 120ms ease;
+    }
+
+    .range-ticks {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-dim);
+    }
+
+    .actions-area {
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+      padding-top: 1.15rem;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .snap-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.5rem;
+      padding: 0.72rem 1rem;
+      border-radius: 9px;
+      border: 1px solid rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.12);
+      color: var(--cyan);
+      font-family: var(--font-sans);
+      font-size: 0.875rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background-color 150ms ease, border-color 150ms ease, transform 80ms ease;
+    }
+
+    .snap-btn:hover,
+    .snap-btn:focus-visible {
+      background: rgba(34, 211, 238, 0.2);
+      border-color: var(--cyan);
+      outline: none;
+    }
+
+    .snap-btn:active {
+      transform: translateY(1px);
+    }
+
+    .snap-btn-mono {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+
+    .max-speed-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      padding: 0.55rem 0.75rem;
+      border-radius: 8px;
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      font-size: 0.8125rem;
+    }
+
+    .max-speed-label {
+      color: var(--text-muted);
+    }
+
+    .max-speed-value {
+      font-family: var(--font-mono);
+      font-weight: 600;
+      color: var(--text);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .range-note {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--amber);
+      min-height: 1rem;
+      line-height: 1.35;
+    }
+
+    .range-note:empty {
+      display: none;
+    }
+
+    .output-card {
+      display: flex;
+      flex-direction: column;
+      gap: 1.15rem;
+      position: relative;
+    }
+
+    .metrics-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    @media (max-width: 359px) {
+      .metrics-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .metric-box {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.85rem 0.95rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.3rem;
+      min-width: 0;
+    }
+
+    .metric-label {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .metric-value {
+      font-family: var(--font-mono);
+      font-size: clamp(1.25rem, 3.2vw, 1.55rem);
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .metric-sub {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-muted);
+    }
+
+    .metric-value.status-tint {
+      color: var(--status);
+    }
+
+    .badge-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+    }
+
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.32rem 0.72rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--status);
+      background: var(--status-bg);
+      border: 1px solid var(--status-border);
+      transition: color 180ms ease, background-color 180ms ease, border-color 180ms ease;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--status);
+      box-shadow: 0 0 8px var(--status);
+    }
+
+    .formula-pill {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--text-dim);
+    }
+
+    .preview-shell {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.85rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0.5rem;
+      flex: 1;
+      justify-content: center;
+    }
+
+    .preview-title {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      color: var(--text-dim);
+    }
+
+    .footprint-svg {
+      width: 100%;
+      max-width: 280px;
+      height: auto;
+      display: block;
+    }
+
+    .preview-caption {
+      font-family: var(--font-mono);
+      font-size: 0.6875rem;
+      color: var(--text-muted);
+      text-align: center;
+    }
+
+    .footer-note {
+      text-align: center;
+      font-family: var(--font-mono);
+      font-size: 0.7rem;
+      color: var(--text-dim);
+      padding-top: 0.25rem;
+    }
+
+    @media (max-width: 375px) {
+      .topbar-inner {
+        padding: 0.65rem 0.75rem;
+      }
+
+      .main {
+        padding: 1.25rem 0.75rem 2rem;
+      }
+
+      .card {
+        padding: 1rem;
+      }
+
+      .num-input {
+        width: 3.7rem;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <a class="back-link" href="../index.html#lab">
+        <span aria-hidden="true">&larr;</span>
+        <span>Back to Lab</span>
+      </a>
+      <span class="tool-tag">3D Profiler &middot; Micro-Tool</span>
+    </div>
+  </header>
+
+  <main class="main">
+    <section class="hero-head">
+      <h1>Square-Pixel Calculator</h1>
+      <p class="hero-question">What scan rate do I need so my 3D pixels aren't stretched?</p>
+    </section>
+
+    <section class="hud-grid" aria-label="Square-pixel calculator">
+      <div class="card controls-card">
+        <div class="control-list">
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="input-v">
+                <span>Line Speed</span>
+                <span class="control-symbol">v</span>
+              </label>
+              <div class="num-wrap">
+                <input id="input-v" class="num-input" type="number" min="5" max="2000" step="5" value="250" inputmode="decimal">
+                <span class="unit">mm/s</span>
+              </div>
+            </div>
+            <input id="slider-v" type="range" min="5" max="2000" step="5" value="250" aria-label="Line speed in millimeters per second">
+            <div class="range-ticks">
+              <span>5</span>
+              <span>2000 mm/s</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="input-dx">
+                <span>X-Resolution</span>
+                <span class="control-symbol">dx</span>
+              </label>
+              <div class="num-wrap">
+                <input id="input-dx" class="num-input" type="number" min="5" max="500" step="1" value="50" inputmode="decimal">
+                <span class="unit">&micro;m/px</span>
+              </div>
+            </div>
+            <input id="slider-dx" type="range" min="5" max="500" step="1" value="50" aria-label="X resolution in micrometers per pixel">
+            <div class="range-ticks">
+              <span>5</span>
+              <span>500 &micro;m/px</span>
+            </div>
+          </div>
+
+          <div class="control-group">
+            <div class="control-header">
+              <label class="control-label" for="input-f">
+                <span>Scan Rate</span>
+                <span class="control-symbol">f</span>
+              </label>
+              <div class="num-wrap">
+                <input id="input-f" class="num-input" type="number" min="0.5" max="60" step="0.1" value="5.0" inputmode="decimal">
+                <span class="unit">kHz</span>
+              </div>
+            </div>
+            <input id="slider-f" type="range" min="0.5" max="60" step="0.1" value="5.0" aria-label="Scan rate in kilohertz">
+            <div class="range-ticks">
+              <span>0.5</span>
+              <span>60 kHz</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="actions-area">
+          <button id="snap-btn" class="snap-btn" type="button">
+            <span>Snap Scan Rate to 1:1</span>
+            <span id="snap-target" class="snap-btn-mono">(5.0 kHz)</span>
+          </button>
+          <div id="range-note" class="range-note" role="status" aria-live="polite"></div>
+          <div class="max-speed-row">
+            <span class="max-speed-label">Max Line Speed (1:1 at <span id="speed-ref-f">5.0</span> kHz)</span>
+            <span id="out-vmax" class="max-speed-value">250 mm/s</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="card output-card">
+        <div class="metrics-row">
+          <div class="metric-box">
+            <span class="metric-label">Y-Pitch (dy)</span>
+            <span id="out-dy" class="metric-value">50.0</span>
+            <span class="metric-sub">&micro;m/profile</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">X:Y Aspect Ratio</span>
+            <span id="out-ratio" class="metric-value status-tint">1.00 : 1.00</span>
+            <span class="metric-sub">dx : dy</span>
+          </div>
+        </div>
+
+        <div class="badge-bar">
+          <span id="status-badge" class="status-badge">
+            <span class="status-dot" aria-hidden="true"></span>
+            <span id="status-text">Square</span>
+          </span>
+          <span class="formula-pill">dy = v / f &middot; f_opt = v / dx</span>
+        </div>
+
+        <div class="preview-shell">
+          <div class="preview-title">
+            <span>5&times;5 Pixel Footprint</span>
+            <span id="grid-dim-label">50 &times; 50 &micro;m</span>
+          </div>
+          <svg id="footprint-svg" class="footprint-svg" viewBox="0 0 260 220" role="img" aria-label="5 by 5 pixel footprint preview showing X and Y sampling proportions">
+            <rect x="0" y="0" width="260" height="220" rx="8" fill="#080B10"/>
+            <!-- Subtle axis labels -->
+            <g id="axis-guides" stroke="rgba(148,163,184,0.22)" stroke-width="1">
+              <line x1="56" y1="22" x2="216" y2="22"/>
+              <line x1="56" y1="18" x2="56" y2="26"/>
+              <line x1="216" y1="18" x2="216" y2="26"/>
+              <line x1="28" y1="42" x2="28" y2="196"/>
+              <line x1="24" y1="42" x2="32" y2="42"/>
+              <line x1="24" y1="196" x2="32" y2="196"/>
+            </g>
+            <text id="label-x" x="136" y="14" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">X: dx = 50 &micro;m</text>
+            <text id="label-y" x="14" y="119" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10" transform="rotate(-90 14 119)">Y: dy = 50.0 &micro;m</text>
+            <g id="pixel-grid"></g>
+          </svg>
+          <span id="preview-caption" class="preview-caption">Isotropic 1:1 sampling footprint along travel axis (Y)</span>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      parassyedali.com &middot; square-pixel sizer
+    </footer>
+  </main>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var LIMITS = {
+        v: { min: 5, max: 2000, step: 5 },
+        dx: { min: 5, max: 500, step: 1 },
+        f: { min: 0.5, max: 60, step: 0.1 }
+      };
+
+      var state = {
+        v: 250,
+        dx: 50,
+        f: 5.0
+      };
+
+      var el = {
+        inputV: document.getElementById('input-v'),
+        sliderV: document.getElementById('slider-v'),
+        inputDx: document.getElementById('input-dx'),
+        sliderDx: document.getElementById('slider-dx'),
+        inputF: document.getElementById('input-f'),
+        sliderF: document.getElementById('slider-f'),
+        snapBtn: document.getElementById('snap-btn'),
+        snapTarget: document.getElementById('snap-target'),
+        rangeNote: document.getElementById('range-note'),
+        speedRefF: document.getElementById('speed-ref-f'),
+        outVmax: document.getElementById('out-vmax'),
+        outDy: document.getElementById('out-dy'),
+        outRatio: document.getElementById('out-ratio'),
+        statusText: document.getElementById('status-text'),
+        gridDimLabel: document.getElementById('grid-dim-label'),
+        labelX: document.getElementById('label-x'),
+        labelY: document.getElementById('label-y'),
+        pixelGrid: document.getElementById('pixel-grid'),
+        previewCaption: document.getElementById('preview-caption'),
+        root: document.documentElement
+      };
+
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+      var pixelRects = [];
+      var pixelDots = [];
+
+      function initGrid() {
+        var grid = el.pixelGrid;
+        while (grid.firstChild) {
+          grid.removeChild(grid.firstChild);
+        }
+        pixelRects = [];
+        pixelDots = [];
+        for (var i = 0; i < 25; i++) {
+          var rect = document.createElementNS(SVG_NS, 'rect');
+          rect.setAttribute('fill-opacity', '0.18');
+          rect.setAttribute('stroke-width', '1.25');
+          grid.appendChild(rect);
+          pixelRects.push(rect);
+
+          var dot = document.createElementNS(SVG_NS, 'circle');
+          dot.setAttribute('r', '1.5');
+          dot.setAttribute('fill-opacity', '0.85');
+          grid.appendChild(dot);
+          pixelDots.push(dot);
+        }
+      }
+
+      function clamp(value, min, max) {
+        if (!Number.isFinite(value)) return min;
+        return Math.min(max, Math.max(min, value));
+      }
+
+      function classifyRatio(ratio) {
+        if (ratio >= 0.90 && ratio <= 1.10) {
+          return {
+            label: 'Square',
+            color: '#10B981',
+            bg: 'rgba(16, 185, 129, 0.12)',
+            border: 'rgba(16, 185, 129, 0.36)',
+            caption: 'Isotropic 1:1 sampling footprint along travel axis (Y)'
+          };
+        }
+        if (ratio > 1.10 && ratio <= 1.50) {
+          return {
+            label: 'Slightly Stretched',
+            color: '#F59E0B',
+            bg: 'rgba(245, 158, 11, 0.12)',
+            border: 'rgba(245, 158, 11, 0.36)',
+            caption: 'Pixels slightly elongated along Y — raise scan rate f'
+          };
+        }
+        if (ratio < 0.90 && ratio >= 0.65) {
+          return {
+            label: 'Slightly Oversampled',
+            color: '#F59E0B',
+            bg: 'rgba(245, 158, 11, 0.12)',
+            border: 'rgba(245, 158, 11, 0.36)',
+            caption: 'Pixels slightly compressed along Y — excess profile overlap'
+          };
+        }
+        if (ratio > 1.50) {
+          return {
+            label: 'Stretched',
+            color: '#F43F5E',
+            bg: 'rgba(244, 63, 94, 0.12)',
+            border: 'rgba(244, 63, 94, 0.38)',
+            caption: 'Heavy Y-axis stretching — features risk distortion'
+          };
+        }
+        return {
+          label: 'Oversampled',
+          color: '#F43F5E',
+          bg: 'rgba(244, 63, 94, 0.12)',
+          border: 'rgba(244, 63, 94, 0.38)',
+          caption: 'Heavy Y-axis oversampling — lower f or increase line speed'
+        };
+      }
+
+      function formatPitch(val) {
+        if (val >= 100) return val.toFixed(0);
+        if (val >= 10) return val.toFixed(1);
+        return val.toFixed(2);
+      }
+
+      function updateFootprint(ratio, color) {
+        // Compute a readable visual aspect ratio inside a 156x150 viewport area
+        var clampedVisual = clamp(ratio, 0.28, 3.6);
+        var centerX = 136;
+        var centerY = 119;
+        var maxSpanW = 152;
+        var maxSpanH = 148;
+        var cols = 5;
+        var rows = 5;
+        var gapX = 5;
+        var gapY = 5;
+
+        // Start from square pitch, then scale X vs Y proportionally to keep grid centered & bounded
+        var cellW = 24;
+        var cellH = cellW * clampedVisual;
+
+        var totalW = cols * cellW + (cols - 1) * gapX;
+        var totalH = rows * cellH + (rows - 1) * gapY;
+
+        if (totalH > maxSpanH) {
+          var scaleH = maxSpanH / (rows * cellH);
+          cellH = (maxSpanH - (rows - 1) * gapY) / rows;
+          cellW = Math.max(8, cellH / clampedVisual);
+          if (clampedVisual > 2.2) {
+            gapY = 3;
+            cellH = (maxSpanH - (rows - 1) * gapY) / rows;
+            cellW = Math.max(8, cellH / clampedVisual);
+          }
+          void scaleH;
+        }
+
+        if (cols * cellW + (cols - 1) * gapX > maxSpanW) {
+          cellW = (maxSpanW - (cols - 1) * gapX) / cols;
+          cellH = Math.max(6, cellW * clampedVisual);
+          if (clampedVisual < 0.45) {
+            gapY = 4;
+            cellH = Math.max(5.5, cellW * clampedVisual);
+          }
+        }
+
+        totalW = cols * cellW + (cols - 1) * gapX;
+        totalH = rows * cellH + (rows - 1) * gapY;
+
+        var startX = centerX - totalW / 2;
+        var startY = centerY - totalH / 2;
+        var rx = Math.max(2, Math.min(cellW, cellH) * 0.22);
+
+        for (var r = 0; r < rows; r++) {
+          for (var c = 0; c < cols; c++) {
+            var idx = r * cols + c;
+            var x = startX + c * (cellW + gapX);
+            var y = startY + r * (cellH + gapY);
+            var rect = pixelRects[idx];
+            rect.setAttribute('x', x.toFixed(1));
+            rect.setAttribute('y', y.toFixed(1));
+            rect.setAttribute('width', cellW.toFixed(1));
+            rect.setAttribute('height', cellH.toFixed(1));
+            rect.setAttribute('rx', rx.toFixed(1));
+            rect.setAttribute('fill', color);
+            rect.setAttribute('stroke', color);
+
+            var dot = pixelDots[idx];
+            dot.setAttribute('cx', (x + cellW / 2).toFixed(1));
+            dot.setAttribute('cy', (y + cellH / 2).toFixed(1));
+            dot.setAttribute('fill', color);
+          }
+        }
+      }
+
+      function render() {
+        var v = state.v;
+        var dx = state.dx;
+        var f = state.f;
+
+        var dy = v / f; // µm/profile
+        var ratio = dy / dx;
+        var fOpt = v / dx; // kHz
+        var vMax = f * dx; // mm/s
+
+        var status = classifyRatio(ratio);
+
+        el.root.style.setProperty('--status', status.color);
+        el.root.style.setProperty('--status-bg', status.bg);
+        el.root.style.setProperty('--status-border', status.border);
+
+        el.outDy.textContent = formatPitch(dy);
+        el.outRatio.textContent = '1.00 : ' + ratio.toFixed(2);
+        el.statusText.textContent = status.label;
+        el.previewCaption.textContent = status.caption;
+
+        el.speedRefF.textContent = f.toFixed(1);
+        el.outVmax.textContent = (vMax >= 1000 ? Math.round(vMax).toLocaleString('en-US') : vMax.toFixed(0)) + ' mm/s';
+
+        var fOptDisplay = fOpt >= 10 ? fOpt.toFixed(1) : fOpt.toFixed(2);
+        el.snapTarget.textContent = '(' + fOptDisplay + ' kHz)';
+
+        if (fOpt > LIMITS.f.max) {
+          el.rangeNote.textContent = 'Ideal 1:1 rate (' + fOptDisplay + ' kHz) exceeds 60 kHz slider limit.';
+        } else if (fOpt < LIMITS.f.min) {
+          el.rangeNote.textContent = 'Ideal 1:1 rate (' + fOptDisplay + ' kHz) is below 0.5 kHz slider limit.';
+        } else {
+          el.rangeNote.textContent = '';
+        }
+
+        el.gridDimLabel.textContent = Math.round(dx) + ' × ' + formatPitch(dy) + ' µm';
+        el.labelX.textContent = 'X: dx = ' + Math.round(dx) + ' µm';
+        el.labelY.textContent = 'Y: dy = ' + formatPitch(dy) + ' µm';
+
+        updateFootprint(ratio, status.color);
+      }
+
+      function formatInputValue(key, val) {
+        return key === 'f' ? val.toFixed(1) : String(Math.round(val));
+      }
+
+      function setParam(key, rawValue, source) {
+        var lim = LIMITS[key];
+        var parsed = parseFloat(rawValue);
+        if (!Number.isFinite(parsed)) return;
+
+        // While typing manually, never clamp or rewrite the input field mid-keystroke.
+        if (source === 'input' && (parsed < lim.min || parsed > lim.max)) {
+          return;
+        }
+
+        var val = source === 'input' ? parsed : clamp(parsed, lim.min, lim.max);
+        state[key] = val;
+
+        if (key === 'v') {
+          el.sliderV.value = String(val);
+          if (source !== 'input') el.inputV.value = formatInputValue(key, val);
+        } else if (key === 'dx') {
+          el.sliderDx.value = String(val);
+          if (source !== 'input') el.inputDx.value = formatInputValue(key, val);
+        } else if (key === 'f') {
+          el.sliderF.value = String(val);
+          if (source !== 'input') el.inputF.value = formatInputValue(key, val);
+        }
+
+        render();
+      }
+
+      function commitInput(key, slider, input) {
+        var lim = LIMITS[key];
+        var parsed = parseFloat(input.value);
+        var val = Number.isFinite(parsed) ? clamp(parsed, lim.min, lim.max) : state[key];
+        state[key] = val;
+        slider.value = String(val);
+        input.value = formatInputValue(key, val);
+        render();
+      }
+
+      function bindPair(key, slider, input) {
+        slider.addEventListener('input', function () {
+          setParam(key, slider.value, 'slider');
+        });
+        input.addEventListener('input', function () {
+          setParam(key, input.value, 'input');
+        });
+        input.addEventListener('change', function () {
+          commitInput(key, slider, input);
+        });
+        input.addEventListener('blur', function () {
+          commitInput(key, slider, input);
+        });
+      }
+
+      initGrid();
+      bindPair('v', el.sliderV, el.inputV);
+      bindPair('dx', el.sliderDx, el.inputDx);
+      bindPair('f', el.sliderF, el.inputF);
+
+      el.snapBtn.addEventListener('click', function () {
+        var fOpt = state.v / state.dx;
+        var clampedF = clamp(fOpt, LIMITS.f.min, LIMITS.f.max);
+        state.f = clampedF;
+        el.sliderF.value = String(clampedF);
+        el.inputF.value = clampedF.toFixed(1);
+        render();
+      });
+
+      render();
+    })();
+  </script>
+
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script>
+</body>
+</html>

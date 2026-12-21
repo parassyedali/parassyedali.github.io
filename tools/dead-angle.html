@@ -1,0 +1,1232 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dead-Angle Shadow Checker — Lab</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23080B10'/%3E%3Cpath d='M5 10h6v14h10V10h6' fill='none' stroke='%2322D3EE' stroke-width='2.5' stroke-linecap='round' stroke-linejoin='round'/%3E%3Cline x1='16' y1='4' x2='16' y2='24' stroke='%23F43F5E' stroke-width='2' stroke-dasharray='2 2'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #080B10;
+      --card: #0F141D;
+      --card-elevated: #141B27;
+      --border: rgba(148, 163, 184, 0.16);
+      --border-strong: rgba(148, 163, 184, 0.28);
+      --text: #E2E8F0;
+      --text-dim: #94A3B8;
+      --text-muted: #64748B;
+      --cyan: #22D3EE;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #F43F5E;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, monospace;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: var(--sans);
+      overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(34, 211, 238, 0.06) 0%, transparent 55%),
+        linear-gradient(rgba(148, 163, 184, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(148, 163, 184, 0.03) 1px, transparent 1px);
+      background-size: 100% 100%, 40px 40px, 40px 40px;
+    }
+
+    .wrap {
+      width: 100%;
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 16px 36px;
+    }
+
+    /* Compact Mobile Header */
+    header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding: 12px 0 10px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      color: var(--text-dim);
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 500;
+      font-family: var(--mono);
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: rgba(15, 20, 29, 0.7);
+      transition: color 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .back-link:hover {
+      color: var(--cyan);
+      border-color: rgba(34, 211, 238, 0.45);
+      background: rgba(34, 211, 238, 0.06);
+    }
+
+    .header-tag {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    /* Title */
+    .title-block {
+      margin-bottom: 12px;
+    }
+
+    h1 {
+      margin: 0 0 4px;
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--text);
+    }
+
+    .subtitle {
+      margin: 0;
+      font-size: 14px;
+      color: var(--text-dim);
+      line-height: 1.45;
+    }
+
+    /* Hero Card */
+    .hero-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+      margin-bottom: 16px;
+    }
+
+    .canvas-stage {
+      position: relative;
+      width: 100%;
+      background:
+        linear-gradient(180deg, rgba(8, 11, 16, 0.45) 0%, rgba(8, 11, 16, 0.85) 100%);
+      padding: 8px 8px 4px;
+    }
+
+    svg#scene {
+      display: block;
+      width: 100%;
+      height: auto;
+      max-height: 330px;
+      user-select: none;
+    }
+
+    /* Legend strip */
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 18px;
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: rgba(8, 11, 16, 0.4);
+      font-size: 12px;
+      color: var(--text-dim);
+    }
+
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      white-space: nowrap;
+    }
+
+    .swatch {
+      width: 10px;
+      height: 10px;
+      border-radius: 2px;
+      flex-shrink: 0;
+    }
+
+    .swatch-cyan { background: var(--cyan); }
+    .swatch-emerald { background: var(--emerald); }
+    .swatch-amber { background: var(--amber); }
+    .swatch-rose { background: var(--rose); }
+
+    /* Single-row Readout */
+    .readout-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: center;
+      gap: 10px 24px;
+      padding: 14px 16px;
+      border-top: 1px solid var(--border);
+      background: var(--card-elevated);
+      font-family: var(--mono);
+    }
+
+    .metric {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+
+    .metric-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--text-muted);
+    }
+
+    .metric-value {
+      font-size: clamp(18px, 4vw, 22px);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+    }
+
+    .val-visible { color: var(--cyan); }
+    .val-visible.is-complete { color: var(--emerald); }
+    .val-blind { color: var(--rose); }
+    .val-blind.is-zero { color: var(--text-dim); }
+
+    .divider {
+      width: 1px;
+      height: 22px;
+      background: var(--border-strong);
+    }
+
+    .gain-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--emerald);
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+      white-space: nowrap;
+    }
+
+    .gain-badge[hidden] {
+      display: none;
+    }
+
+    /* Controls Card */
+    .controls-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 18px 14px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 14px 20px;
+      align-items: start;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .control-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .control-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-dim);
+      letter-spacing: 0.01em;
+    }
+
+    .num-wrap {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px 7px 2px 4px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .num-wrap:focus-within {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.22);
+    }
+
+    .num-input {
+      width: 50px;
+      appearance: textfield;
+      -moz-appearance: textfield;
+      background: transparent;
+      border: none;
+      outline: none;
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      text-align: right;
+      padding: 2px 2px;
+      min-width: 0;
+    }
+
+    .num-input::-webkit-outer-spin-button,
+    .num-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .num-unit {
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--text-muted);
+      white-space: nowrap;
+      user-select: none;
+    }
+
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 100%;
+      height: 6px;
+      border-radius: 999px;
+      background: rgba(148, 163, 184, 0.2);
+      outline: none;
+      cursor: pointer;
+    }
+
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.1);
+    }
+
+    input[type="range"]::-moz-range-thumb {
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      background: var(--cyan);
+      border: 2px solid var(--bg);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.3);
+      transition: transform 0.12s ease;
+    }
+
+    .range-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-muted);
+      margin-top: -4px;
+    }
+
+    /* Mode Toggle row */
+    .mode-row {
+      grid-column: 1 / -1;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      padding-top: 14px;
+      border-top: 1px solid var(--border);
+    }
+
+    .mode-label {
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--text-dim);
+    }
+
+    .segmented {
+      display: inline-grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 3px;
+      gap: 3px;
+      width: 100%;
+      max-width: 340px;
+    }
+
+    .seg-btn {
+      appearance: none;
+      border: none;
+      background: transparent;
+      color: var(--text-dim);
+      font-family: var(--sans);
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.15s ease, color 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .seg-btn:hover {
+      color: var(--text);
+    }
+
+    .seg-btn.active {
+      background: rgba(34, 211, 238, 0.14);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
+    }
+
+    @media (max-width: 680px) {
+      .wrap {
+        padding: 0 12px 28px;
+      }
+
+      header {
+        padding: 12px 0;
+        margin-bottom: 14px;
+      }
+
+      .controls-card {
+        grid-template-columns: 1fr;
+        gap: 16px;
+        padding: 14px;
+      }
+
+      .mode-row {
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .segmented {
+        max-width: 100%;
+      }
+
+      .seg-btn {
+        font-size: 12px;
+        padding: 8px 8px;
+      }
+
+      .divider {
+        display: none;
+      }
+
+      .readout-bar {
+        gap: 8px 16px;
+        padding: 12px;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .header-tag {
+        display: none;
+      }
+      .legend {
+        font-size: 11px;
+        gap: 8px 12px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <a class="back-link" href="../index.html#lab">&#8592; Back to Lab</a>
+      <span class="header-tag">3D Laser Geometry</span>
+    </header>
+
+    <div class="title-block">
+      <h1>Dead-Angle Shadow Checker</h1>
+      <p class="subtitle">Can my laser profiler actually see the bottom of this groove?</p>
+    </div>
+
+    <section class="hero-card" aria-label="Groove cross-section occlusion diagram">
+      <div class="canvas-stage">
+        <svg id="scene" viewBox="0 0 800 380" role="img" aria-label="2D cross-section of a groove with laser triangulation sightlines and occluded floor zones"></svg>
+      </div>
+      <div class="legend" id="legend"></div>
+      <div class="readout-bar" aria-live="polite">
+        <div class="metric">
+          <span class="metric-label">Visible Floor</span>
+          <span class="metric-value val-visible" id="out-visible">51.0%</span>
+        </div>
+        <span class="divider" aria-hidden="true"></span>
+        <div class="metric">
+          <span class="metric-label">Blind Zone</span>
+          <span class="metric-value val-blind" id="out-blind">49.0%</span>
+        </div>
+        <span class="gain-badge" id="out-gain" hidden>+0.0% gained</span>
+      </div>
+    </section>
+
+    <section class="controls-card" aria-label="Groove and profiler parameters">
+      <div class="control-group">
+        <div class="control-head">
+          <label class="control-label" for="input-theta">Triangulation Angle &theta;</label>
+          <div class="num-wrap">
+            <input class="num-input" id="num-theta" type="number" min="15" max="60" step="1" value="35" inputmode="decimal" aria-label="Triangulation angle in degrees">
+            <span class="num-unit">&deg;</span>
+          </div>
+        </div>
+        <input id="input-theta" type="range" min="15" max="60" step="1" value="35">
+        <div class="range-bounds"><span>15&deg;</span><span>60&deg;</span></div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label class="control-label" for="input-depth">Groove Depth D</label>
+          <div class="num-wrap">
+            <input class="num-input" id="num-depth" type="number" min="0.5" max="15" step="0.1" value="3.5" inputmode="decimal" aria-label="Groove depth in millimeters">
+            <span class="num-unit">mm</span>
+          </div>
+        </div>
+        <input id="input-depth" type="range" min="0.5" max="15" step="0.1" value="3.5">
+        <div class="range-bounds"><span>0.5 mm</span><span>15.0 mm</span></div>
+      </div>
+
+      <div class="control-group">
+        <div class="control-head">
+          <label class="control-label" for="input-width">Groove Width W</label>
+          <div class="num-wrap">
+            <input class="num-input" id="num-width" type="number" min="0.5" max="25" step="0.1" value="5.0" inputmode="decimal" aria-label="Groove width in millimeters">
+            <span class="num-unit">mm</span>
+          </div>
+        </div>
+        <input id="input-width" type="range" min="0.5" max="25" step="0.1" value="5.0">
+        <div class="range-bounds"><span>0.5 mm</span><span>25.0 mm</span></div>
+      </div>
+
+      <div class="mode-row">
+        <span class="mode-label">Sensor Configuration</span>
+        <div class="segmented" role="tablist" aria-label="Sensor configuration">
+          <button type="button" class="seg-btn active" id="btn-single" role="tab" aria-selected="true" data-mode="single">Single Head</button>
+          <button type="button" class="seg-btn" id="btn-dual" role="tab" aria-selected="false" data-mode="dual">Dual Opposing Heads</button>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SVG_NS = 'http://www.w3.org/2000/svg';
+      var COLORS = {
+        bg: '#080B10',
+        metal: '#182230',
+        metalTop: '#243244',
+        wallStroke: '#475569',
+        grid: 'rgba(148, 163, 184, 0.08)',
+        dim: '#94A3B8',
+        muted: '#64748B',
+        cyan: '#22D3EE',
+        emerald: '#10B981',
+        amber: '#F59E0B',
+        rose: '#F43F5E',
+        laser: '#F8FAFC'
+      };
+
+      var state = {
+        theta: 35,
+        depth: 3.5,
+        width: 5.0,
+        mode: 'single'
+      };
+
+      var elSvg = document.getElementById('scene');
+      var elLegend = document.getElementById('legend');
+      var elOutVisible = document.getElementById('out-visible');
+      var elOutBlind = document.getElementById('out-blind');
+      var elOutGain = document.getElementById('out-gain');
+
+      var elTheta = document.getElementById('input-theta');
+      var elDepth = document.getElementById('input-depth');
+      var elWidth = document.getElementById('input-width');
+      var elNumTheta = document.getElementById('num-theta');
+      var elNumDepth = document.getElementById('num-depth');
+      var elNumWidth = document.getElementById('num-width');
+      var btnSingle = document.getElementById('btn-single');
+      var btnDual = document.getElementById('btn-dual');
+
+      function clamp(val, min, max) {
+        return Math.max(min, Math.min(max, val));
+      }
+
+      function createSvg(tag, attrs) {
+        var node = document.createElementNS(SVG_NS, tag);
+        if (attrs) {
+          var keys = Object.keys(attrs);
+          for (var i = 0; i < keys.length; i++) {
+            node.setAttribute(keys[i], String(attrs[keys[i]]));
+          }
+        }
+        return node;
+      }
+
+      function computeOcclusion(thetaDeg, D, W) {
+        var rad = (thetaDeg * Math.PI) / 180;
+        var shadow = D * Math.tan(rad);
+
+        // Head 1 (camera on right): sees [0, max(0, W - shadow)]
+        var h1End = clamp(W - shadow, 0, W);
+        // Head 2 (camera on left): sees [min(W, shadow), W]
+        var h2Start = clamp(shadow, 0, W);
+
+        var singleVisibleMm = h1End;
+        var singleVisiblePct = W > 0 ? (singleVisibleMm / W) * 100 : 0;
+        var singleBlindPct = 100 - singleVisiblePct;
+
+        // Dual interval partition on [0, W]
+        var dualIntervals = [];
+        var dualVisibleMm = 0;
+
+        if (h1End <= h2Start) {
+          // Non-overlapping: [0, h1End] H1 only, [h1End, h2Start] blind, [h2Start, W] H2 only
+          if (h1End > 0.0001) {
+            dualIntervals.push({ x0: 0, x1: h1End, kind: 'h1', color: COLORS.amber });
+            dualVisibleMm += h1End;
+          }
+          if (h2Start - h1End > 0.0001) {
+            dualIntervals.push({ x0: h1End, x1: h2Start, kind: 'blind', color: COLORS.rose });
+          }
+          if (W - h2Start > 0.0001) {
+            dualIntervals.push({ x0: h2Start, x1: W, kind: 'h2', color: COLORS.cyan });
+            dualVisibleMm += W - h2Start;
+          }
+        } else {
+          // Overlapping: [0, h2Start] H1 only, [h2Start, h1End] both, [h1End, W] H2 only
+          if (h2Start > 0.0001) {
+            dualIntervals.push({ x0: 0, x1: h2Start, kind: 'h1', color: COLORS.amber });
+            dualVisibleMm += h2Start;
+          }
+          if (h1End - h2Start > 0.0001) {
+            dualIntervals.push({ x0: h2Start, x1: h1End, kind: 'both', color: COLORS.emerald });
+            dualVisibleMm += h1End - h2Start;
+          }
+          if (W - h1End > 0.0001) {
+            dualIntervals.push({ x0: h1End, x1: W, kind: 'h2', color: COLORS.cyan });
+            dualVisibleMm += W - h1End;
+          }
+        }
+
+        var dualVisiblePct = W > 0 ? (dualVisibleMm / W) * 100 : 0;
+        var dualBlindPct = 100 - dualVisiblePct;
+        var gainedPct = dualVisiblePct - singleVisiblePct;
+
+        return {
+          shadow: shadow,
+          h1End: h1End,
+          h2Start: h2Start,
+          singleVisiblePct: singleVisiblePct,
+          singleBlindPct: singleBlindPct,
+          dualIntervals: dualIntervals,
+          dualVisiblePct: dualVisiblePct,
+          dualBlindPct: dualBlindPct,
+          gainedPct: gainedPct
+        };
+      }
+
+      function renderLegend(mode) {
+        var items = mode === 'single'
+          ? [
+              { cls: 'swatch-cyan', text: 'Visible (Head 1)' },
+              { cls: 'swatch-rose', text: 'Occluded Dead Zone' }
+            ]
+          : [
+              { cls: 'swatch-emerald', text: 'Both Heads Overlap' },
+              { cls: 'swatch-amber', text: 'Head 1 Only' },
+              { cls: 'swatch-cyan', text: 'Head 2 Only' },
+              { cls: 'swatch-rose', text: 'Still-Blind Zone' }
+            ];
+
+        elLegend.innerHTML = '';
+        for (var i = 0; i < items.length; i++) {
+          var span = document.createElement('span');
+          span.className = 'legend-item';
+          var sw = document.createElement('span');
+          sw.className = 'swatch ' + items[i].cls;
+          var txt = document.createTextNode(items[i].text);
+          span.appendChild(sw);
+          span.appendChild(txt);
+          elLegend.appendChild(span);
+        }
+      }
+
+      function renderReadout(occ, mode) {
+        var vis = mode === 'single' ? occ.singleVisiblePct : occ.dualVisiblePct;
+        var blind = mode === 'single' ? occ.singleBlindPct : occ.dualBlindPct;
+
+        elOutVisible.textContent = vis.toFixed(1) + '%';
+        elOutVisible.classList.toggle('is-complete', mode === 'dual' && vis >= 99.95);
+
+        elOutBlind.textContent = blind.toFixed(1) + '%';
+        elOutBlind.classList.toggle('is-zero', blind < 0.05);
+
+        if (mode === 'dual') {
+          elOutGain.hidden = false;
+          elOutGain.textContent = '+' + Math.max(0, occ.gainedPct).toFixed(1) + '% gained';
+        } else {
+          elOutGain.hidden = true;
+        }
+      }
+
+      function drawArrowHead(parent, x, y, dx, dy, color) {
+        var len = 7;
+        var width = 4.2;
+        var mag = Math.hypot(dx, dy) || 1;
+        var ux = dx / mag;
+        var uy = dy / mag;
+        var px = -uy;
+        var py = ux;
+        var p1 = x + ',' + y;
+        var p2 = (x - ux * len + px * width).toFixed(1) + ',' + (y - uy * len + py * width).toFixed(1);
+        var p3 = (x - ux * len - px * width).toFixed(1) + ',' + (y - uy * len - py * width).toFixed(1);
+        parent.appendChild(createSvg('polygon', { points: p1 + ' ' + p2 + ' ' + p3, fill: color }));
+      }
+
+      function renderDiagram(occ) {
+        var W = state.width;
+        var D = state.depth;
+        var theta = state.theta;
+        var mode = state.mode;
+        var rad = (theta * Math.PI) / 180;
+        var tanT = Math.tan(rad);
+
+        var VB_W = 800;
+        var VB_H = 380;
+        elSvg.innerHTML = '';
+
+        // Defs: subtle glow & hatch for blind zone
+        var defs = createSvg('defs');
+        var hatch = createSvg('pattern', {
+          id: 'blind-hatch',
+          width: 8,
+          height: 8,
+          patternUnits: 'userSpaceOnUse',
+          patternTransform: 'rotate(45)'
+        });
+        hatch.appendChild(createSvg('rect', { width: 8, height: 8, fill: 'rgba(244, 63, 94, 0.16)' }));
+        hatch.appendChild(createSvg('line', {
+          x1: 0, y1: 0, x2: 0, y2: 8,
+          stroke: 'rgba(244, 63, 94, 0.42)',
+          'stroke-width': 2
+        }));
+        defs.appendChild(hatch);
+
+        var floorGlow = createSvg('filter', { id: 'soft-glow', x: '-10%', y: '-60%', width: '120%', height: '220%' });
+        floorGlow.appendChild(createSvg('feGaussianBlur', { stdDeviation: '2.5', result: 'blur' }));
+        var merge = createSvg('feMerge');
+        merge.appendChild(createSvg('feMergeNode', { in: 'blur' }));
+        merge.appendChild(createSvg('feMergeNode', { in: 'SourceGraphic' }));
+        floorGlow.appendChild(merge);
+        defs.appendChild(floorGlow);
+
+        elSvg.appendChild(defs);
+
+        // Compute scale to fit groove nicely while keeping walls visible
+        var topSurfaceY = 148;
+        var maxGroovePxH = 158;
+        var maxGroovePxW = 460;
+        var minGroovePxW = 54;
+
+        var scaleByW = maxGroovePxW / W;
+        var scaleByH = maxGroovePxH / D;
+        var pxPerMm = Math.min(scaleByW, scaleByH);
+
+        // Clamp very extreme aspect ratios slightly only if floor becomes unreadable
+        var gw = W * pxPerMm;
+        var gh = D * pxPerMm;
+        if (gw < minGroovePxW) {
+          pxPerMm = minGroovePxW / W;
+          gw = minGroovePxW;
+          gh = Math.min(maxGroovePxH, D * pxPerMm);
+        }
+
+        var cx = VB_W / 2;
+        var gx0 = cx - gw / 2;
+        var gx1 = cx + gw / 2;
+        var gyTop = topSurfaceY;
+        var gyBot = gyTop + gh;
+
+        // Subtle horizontal datum lines
+        elSvg.appendChild(createSvg('line', {
+          x1: 28, y1: gyTop, x2: VB_W - 28, y2: gyTop,
+          stroke: COLORS.grid, 'stroke-width': 1, 'stroke-dasharray': '4 4'
+        }));
+
+        // Sensor head clearance ray height above top lip
+        var rayTopY = 58;
+        var rayRise = gyTop - rayTopY;
+        var rayShift = rayRise * tanT;
+
+        // --- Shaded Occlusion Triangles inside the groove ---
+        if (mode === 'single') {
+          var sX = gx0 + occ.h1End * pxPerMm;
+          if (occ.h1End < W) {
+            var polyPts = sX.toFixed(1) + ',' + gyBot.toFixed(1) + ' ' +
+              gx1.toFixed(1) + ',' + gyBot.toFixed(1) + ' ' +
+              gx1.toFixed(1) + ',' + gyTop.toFixed(1);
+            elSvg.appendChild(createSvg('polygon', {
+              points: polyPts,
+              fill: 'url(#blind-hatch)'
+            }));
+          }
+        } else {
+          // Dual mode: shade still-blind triangle/trapezoid region if non-empty
+          if (occ.h1End < occ.h2Start) {
+            var bx0 = gx0 + occ.h1End * pxPerMm;
+            var bx1 = gx0 + occ.h2Start * pxPerMm;
+            // Rays from (gx0, gyTop) and (gx1, gyTop) meet inside groove at depth y_apex
+            var dxCross = (W / 2) / tanT; // mm below top lip where left/right rays intersect
+            var apexY = gyTop + Math.min(gh, (dxCross / D) * gh);
+            var blindPoly;
+            if (apexY < gyBot) {
+              blindPoly = bx0.toFixed(1) + ',' + gyBot.toFixed(1) + ' ' +
+                bx1.toFixed(1) + ',' + gyBot.toFixed(1) + ' ' +
+                cx.toFixed(1) + ',' + apexY.toFixed(1);
+            } else {
+              blindPoly = bx0.toFixed(1) + ',' + gyBot.toFixed(1) + ' ' +
+                bx1.toFixed(1) + ',' + gyBot.toFixed(1) + ' ' +
+                gx1.toFixed(1) + ',' + gyTop.toFixed(1) + ' ' +
+                gx0.toFixed(1) + ',' + gyTop.toFixed(1);
+            }
+            elSvg.appendChild(createSvg('polygon', {
+              points: blindPoly,
+              fill: 'url(#blind-hatch)'
+            }));
+          }
+        }
+
+        // --- Sightline rays above & into groove ---
+        // Vertical laser centerline (straight down to groove center)
+        elSvg.appendChild(createSvg('line', {
+          x1: cx, y1: 30, x2: cx, y2: gyBot - 2,
+          stroke: COLORS.laser,
+          'stroke-width': 1.5,
+          'stroke-dasharray': '5 4',
+          opacity: '0.55'
+        }));
+        var laserLbl = createSvg('text', {
+          x: cx, y: 20,
+          'text-anchor': 'middle',
+          fill: COLORS.dim,
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': 10.5
+        });
+        laserLbl.textContent = 'LASER 0°';
+        elSvg.appendChild(laserLbl);
+
+        // Head 1 (camera on right looking down-left over right lip)
+        var h1HitX = gx0 + occ.h1End * pxPerMm;
+        var h1CamX = clamp(gx1 + rayShift, gx1 + 26, VB_W - 44);
+        var h1ActualTopY = gyTop - (h1CamX - gx1) / Math.max(tanT, 0.05);
+        var h1StartY = Math.max(rayTopY, h1ActualTopY);
+        var h1StartX = gx1 + (gyTop - h1StartY) * tanT;
+
+        // Faint angle guide arc for theta (Head 1)
+        var arcR = 38;
+        var vX = gx1;
+        var vY = gyTop;
+        elSvg.appendChild(createSvg('line', {
+          x1: vX, y1: vY, x2: vX, y2: vY - 56,
+          stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+        }));
+        var aEndX = vX + arcR * Math.sin(rad);
+        var aEndY = vY - arcR * Math.cos(rad);
+        elSvg.appendChild(createSvg('path', {
+          d: 'M ' + vX + ' ' + (vY - arcR) + ' A ' + arcR + ' ' + arcR + ' 0 0 1 ' + aEndX.toFixed(1) + ' ' + aEndY.toFixed(1),
+          fill: 'none',
+          stroke: mode === 'dual' ? COLORS.amber : COLORS.cyan,
+          'stroke-width': 1.4,
+          opacity: '0.8'
+        }));
+        var thetaText = createSvg('text', {
+          x: vX + (arcR + 10) * Math.sin(rad / 2) - 4,
+          y: vY - (arcR + 12) * Math.cos(rad / 2),
+          'text-anchor': 'start',
+          fill: mode === 'dual' ? COLORS.amber : COLORS.cyan,
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': 11,
+          'font-weight': 600
+        });
+        thetaText.textContent = theta + '°';
+        elSvg.appendChild(thetaText);
+
+        // Head 1 sightline ray (grazes top-right lip)
+        var h1Color = mode === 'dual' ? COLORS.amber : COLORS.cyan;
+        elSvg.appendChild(createSvg('line', {
+          x1: h1StartX.toFixed(1), y1: h1StartY.toFixed(1),
+          x2: h1HitX.toFixed(1), y2: occ.h1End > 0 ? gyBot.toFixed(1) : (gyTop + (gx1 - gx0) / tanT).toFixed(1),
+          stroke: h1Color,
+          'stroke-width': 2,
+          opacity: '0.92'
+        }));
+        // Head 1 camera marker dot & label
+        elSvg.appendChild(createSvg('circle', {
+          cx: h1StartX.toFixed(1), cy: h1StartY.toFixed(1), r: 5,
+          fill: h1Color, stroke: COLORS.bg, 'stroke-width': 2
+        }));
+        var h1Tag = createSvg('text', {
+          x: clamp(h1StartX + 10, 80, VB_W - 72),
+          y: Math.max(38, h1StartY - 8),
+          'text-anchor': h1StartX > VB_W - 110 ? 'end' : 'start',
+          fill: h1Color,
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': 11,
+          'font-weight': 600
+        });
+        h1Tag.textContent = mode === 'dual' ? 'HEAD 1 CAM' : 'CAMERA (+' + theta + '°)';
+        elSvg.appendChild(h1Tag);
+
+        // Head 2 (only in Dual mode: camera on left looking down-right over left lip)
+        if (mode === 'dual') {
+          var h2HitX = gx0 + occ.h2Start * pxPerMm;
+          var h2CamX = clamp(gx0 - rayShift, 44, gx0 - 26);
+          var h2ActualTopY = gyTop - (gx0 - h2CamX) / Math.max(tanT, 0.05);
+          var h2StartY = Math.max(rayTopY, h2ActualTopY);
+          var h2StartX = gx0 - (gyTop - h2StartY) * tanT;
+
+          // Left vertical ref & arc
+          elSvg.appendChild(createSvg('line', {
+            x1: gx0, y1: gyTop, x2: gx0, y2: gyTop - 56,
+            stroke: 'rgba(148,163,184,0.3)', 'stroke-width': 1, 'stroke-dasharray': '3 3'
+          }));
+          var a2EndX = gx0 - arcR * Math.sin(rad);
+          var a2EndY = gyTop - arcR * Math.cos(rad);
+          elSvg.appendChild(createSvg('path', {
+            d: 'M ' + gx0 + ' ' + (gyTop - arcR) + ' A ' + arcR + ' ' + arcR + ' 0 0 0 ' + a2EndX.toFixed(1) + ' ' + a2EndY.toFixed(1),
+            fill: 'none',
+            stroke: COLORS.cyan,
+            'stroke-width': 1.4,
+            opacity: '0.8'
+          }));
+          var thetaText2 = createSvg('text', {
+            x: gx0 - (arcR + 12) * Math.sin(rad / 2),
+            y: gyTop - (arcR + 10) * Math.cos(rad / 2),
+            'text-anchor': 'end',
+            fill: COLORS.cyan,
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': 11,
+            'font-weight': 600
+          });
+          thetaText2.textContent = theta + '°';
+          elSvg.appendChild(thetaText2);
+
+          // Head 2 ray
+          elSvg.appendChild(createSvg('line', {
+            x1: h2StartX.toFixed(1), y1: h2StartY.toFixed(1),
+            x2: h2HitX.toFixed(1), y2: occ.h2Start < W ? gyBot.toFixed(1) : (gyTop + (gx1 - gx0) / tanT).toFixed(1),
+            stroke: COLORS.cyan,
+            'stroke-width': 2,
+            opacity: '0.92'
+          }));
+          elSvg.appendChild(createSvg('circle', {
+            cx: h2StartX.toFixed(1), cy: h2StartY.toFixed(1), r: 5,
+            fill: COLORS.cyan, stroke: COLORS.bg, 'stroke-width': 2
+          }));
+          var h2Tag = createSvg('text', {
+            x: clamp(h2StartX - 10, 72, VB_W - 80),
+            y: Math.max(38, h2StartY - 8),
+            'text-anchor': h2StartX < 110 ? 'start' : 'end',
+            fill: COLORS.cyan,
+            'font-family': 'JetBrains Mono, monospace',
+            'font-size': 11,
+            'font-weight': 600
+          });
+          h2Tag.textContent = 'HEAD 2 CAM';
+          elSvg.appendChild(h2Tag);
+        }
+
+        // --- Part Cross-Section Body (walls + solid base) ---
+        var bodyBottomY = gyBot + 38;
+        var partPath = [
+          'M', 28, gyTop,
+          'L', gx0.toFixed(1), gyTop,
+          'L', gx0.toFixed(1), gyBot.toFixed(1),
+          'L', gx1.toFixed(1), gyBot.toFixed(1),
+          'L', gx1.toFixed(1), gyTop,
+          'L', VB_W - 28, gyTop,
+          'L', VB_W - 28, bodyBottomY.toFixed(1),
+          'L', 28, bodyBottomY.toFixed(1),
+          'Z'
+        ].join(' ');
+        elSvg.appendChild(createSvg('path', {
+          d: partPath,
+          fill: COLORS.metal,
+          stroke: COLORS.wallStroke,
+          'stroke-width': 1.5
+        }));
+
+        // Crisp highlighted top edges
+        elSvg.appendChild(createSvg('line', {
+          x1: 28, y1: gyTop, x2: gx0.toFixed(1), y2: gyTop,
+          stroke: '#64748B', 'stroke-width': 2
+        }));
+        elSvg.appendChild(createSvg('line', {
+          x1: gx1.toFixed(1), y1: gyTop, x2: VB_W - 28, y2: gyTop,
+          stroke: '#64748B', 'stroke-width': 2
+        }));
+
+        // Lip corner highlights
+        elSvg.appendChild(createSvg('circle', { cx: gx1.toFixed(1), cy: gyTop, r: 2.8, fill: h1Color }));
+        if (mode === 'dual') {
+          elSvg.appendChild(createSvg('circle', { cx: gx0.toFixed(1), cy: gyTop, r: 2.8, fill: COLORS.cyan }));
+        }
+
+        // --- Highlighted Groove Floor Intervals ---
+        var floorBarH = 7;
+        var floorBarY = gyBot - floorBarH / 2;
+        var floorGroup = createSvg('g', { filter: 'url(#soft-glow)' });
+
+        if (mode === 'single') {
+          if (occ.h1End > 0.0001) {
+            floorGroup.appendChild(createSvg('rect', {
+              x: gx0.toFixed(1),
+              y: floorBarY.toFixed(1),
+              width: (occ.h1End * pxPerMm).toFixed(1),
+              height: floorBarH,
+              rx: 2,
+              fill: COLORS.cyan
+            }));
+          }
+          if (W - occ.h1End > 0.0001) {
+            floorGroup.appendChild(createSvg('rect', {
+              x: (gx0 + occ.h1End * pxPerMm).toFixed(1),
+              y: floorBarY.toFixed(1),
+              width: ((W - occ.h1End) * pxPerMm).toFixed(1),
+              height: floorBarH,
+              rx: 2,
+              fill: COLORS.rose
+            }));
+          }
+        } else {
+          for (var i = 0; i < occ.dualIntervals.length; i++) {
+            var seg = occ.dualIntervals[i];
+            floorGroup.appendChild(createSvg('rect', {
+              x: (gx0 + seg.x0 * pxPerMm).toFixed(1),
+              y: floorBarY.toFixed(1),
+              width: Math.max(1.5, (seg.x1 - seg.x0) * pxPerMm).toFixed(1),
+              height: floorBarH,
+              rx: 2,
+              fill: seg.color
+            }));
+          }
+        }
+        elSvg.appendChild(floorGroup);
+
+        // --- Dimension Callouts: D (Depth) & W (Width) ---
+        // Width W below the floor
+        var dimY = gyBot + 22;
+        elSvg.appendChild(createSvg('line', {
+          x1: gx0.toFixed(1), y1: dimY.toFixed(1),
+          x2: gx1.toFixed(1), y2: dimY.toFixed(1),
+          stroke: COLORS.dim, 'stroke-width': 1.2
+        }));
+        drawArrowHead(elSvg, gx0, dimY, -1, 0, COLORS.dim);
+        drawArrowHead(elSvg, gx1, dimY, 1, 0, COLORS.dim);
+        var wPill = createSvg('rect', {
+          x: (cx - 42).toFixed(1), y: (dimY - 9).toFixed(1),
+          width: 84, height: 18, rx: 4, fill: COLORS.metal
+        });
+        elSvg.appendChild(wPill);
+        var wTxt = createSvg('text', {
+          x: cx, y: (dimY + 4).toFixed(1),
+          'text-anchor': 'middle',
+          fill: '#E2E8F0',
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': 11,
+          'font-weight': 500
+        });
+        wTxt.textContent = 'W = ' + W.toFixed(1) + ' mm';
+        elSvg.appendChild(wTxt);
+
+        // Depth D along left wall (outside groove in solid margin)
+        var dimX = gx0 - 20;
+        elSvg.appendChild(createSvg('line', {
+          x1: dimX.toFixed(1), y1: gyTop,
+          x2: dimX.toFixed(1), y2: gyBot.toFixed(1),
+          stroke: COLORS.dim, 'stroke-width': 1.2
+        }));
+        drawArrowHead(elSvg, dimX, gyTop, 0, -1, COLORS.dim);
+        drawArrowHead(elSvg, dimX, gyBot, 0, 1, COLORS.dim);
+        var dTxt = createSvg('text', {
+          x: (dimX - 8).toFixed(1),
+          y: ((gyTop + gyBot) / 2 + 4).toFixed(1),
+          'text-anchor': 'end',
+          fill: '#E2E8F0',
+          'font-family': 'JetBrains Mono, monospace',
+          'font-size': 11,
+          'font-weight': 500
+        });
+        dTxt.textContent = 'D = ' + D.toFixed(1) + ' mm';
+        elSvg.appendChild(dTxt);
+
+        // Small blind-zone mm note inside diagram when meaningful
+        if (mode === 'single' && occ.h1End < W) {
+          var deadMm = W - occ.h1End;
+          var noteX = (gx0 + occ.h1End * pxPerMm + gx1) / 2;
+          if (deadMm * pxPerMm > 56) {
+            var labelText = deadMm.toFixed(1) + ' mm blind';
+            var pillW = Math.max(76, labelText.length * 6.8 + 12);
+            var pillX = clamp(noteX, gx0 + occ.h1End * pxPerMm + pillW / 2 + 4, gx1 - pillW / 2 - 4);
+            elSvg.appendChild(createSvg('rect', {
+              x: (pillX - pillW / 2).toFixed(1),
+              y: (gyBot - 28).toFixed(1),
+              width: pillW.toFixed(1),
+              height: 18,
+              rx: 4,
+              fill: 'rgba(8, 11, 16, 0.86)',
+              stroke: 'rgba(244, 63, 94, 0.35)',
+              'stroke-width': 1
+            }));
+            var dNote = createSvg('text', {
+              x: pillX.toFixed(1),
+              y: (gyBot - 15.5).toFixed(1),
+              'text-anchor': 'middle',
+              fill: COLORS.rose,
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': 10.5,
+              'font-weight': 600
+            });
+            dNote.textContent = labelText;
+            elSvg.appendChild(dNote);
+          }
+        } else if (mode === 'dual' && occ.h1End < occ.h2Start) {
+          var midBlindMm = occ.h2Start - occ.h1End;
+          if (midBlindMm * pxPerMm > 58) {
+            var bNote = createSvg('text', {
+              x: cx.toFixed(1),
+              y: (gyBot - 14).toFixed(1),
+              'text-anchor': 'middle',
+              fill: COLORS.rose,
+              'font-family': 'JetBrains Mono, monospace',
+              'font-size': 10.5,
+              'font-weight': 600
+            });
+            bNote.textContent = midBlindMm.toFixed(1) + ' mm blind';
+            elSvg.appendChild(bNote);
+          }
+        }
+      }
+
+      function update(skipNumberSync) {
+        if (!skipNumberSync) {
+          elNumTheta.value = String(state.theta);
+          elNumDepth.value = state.depth.toFixed(1);
+          elNumWidth.value = state.width.toFixed(1);
+        }
+
+        var isDual = state.mode === 'dual';
+        btnSingle.classList.toggle('active', !isDual);
+        btnSingle.setAttribute('aria-selected', String(!isDual));
+        btnDual.classList.toggle('active', isDual);
+        btnDual.setAttribute('aria-selected', String(isDual));
+
+        var occ = computeOcclusion(state.theta, state.depth, state.width);
+        renderLegend(state.mode);
+        renderReadout(occ, state.mode);
+        renderDiagram(occ);
+      }
+
+      function bindNumericControl(sliderEl, numEl, key, min, max, decimals) {
+        sliderEl.addEventListener('input', function () {
+          var v = parseFloat(sliderEl.value);
+          if (!Number.isFinite(v)) return;
+          state[key] = clamp(v, min, max);
+          numEl.value = decimals > 0 ? state[key].toFixed(decimals) : String(state[key]);
+          update(true);
+        });
+
+        numEl.addEventListener('input', function () {
+          var raw = numEl.value.trim();
+          if (raw === '' || raw === '-' || raw === '.') return;
+          var v = parseFloat(raw);
+          if (!Number.isFinite(v)) return;
+          var clamped = clamp(v, min, max);
+          state[key] = clamped;
+          sliderEl.value = String(clamped);
+          update(true);
+        });
+
+        function commitClamped() {
+          var v = parseFloat(numEl.value);
+          if (!Number.isFinite(v)) {
+            v = state[key];
+          }
+          var clamped = clamp(v, min, max);
+          var rounded = decimals > 0 ? Number(clamped.toFixed(decimals)) : Math.round(clamped);
+          state[key] = rounded;
+          sliderEl.value = String(rounded);
+          numEl.value = decimals > 0 ? rounded.toFixed(decimals) : String(rounded);
+          update(true);
+        }
+
+        numEl.addEventListener('change', commitClamped);
+        numEl.addEventListener('blur', commitClamped);
+      }
+
+      bindNumericControl(elTheta, elNumTheta, 'theta', 15, 60, 0);
+      bindNumericControl(elDepth, elNumDepth, 'depth', 0.5, 15, 1);
+      bindNumericControl(elWidth, elNumWidth, 'width', 0.5, 25, 1);
+
+      btnSingle.addEventListener('click', function () {
+        state.mode = 'single';
+        update();
+      });
+
+      btnDual.addEventListener('click', function () {
+        state.mode = 'dual';
+        update();
+      });
+
+      update();
+    })();
+  </script>
+
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script>
+</body>
+</html>
