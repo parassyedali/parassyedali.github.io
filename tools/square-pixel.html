@@ -528,6 +528,66 @@
       text-align: center;
     }
 
+    .equations-card {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+    }
+
+    .equations-title {
+      font-size: 0.95rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+    }
+
+    .equations-copy {
+      font-size: 0.85rem;
+      line-height: 1.55;
+      color: var(--text-muted);
+      max-width: 68ch;
+    }
+
+    .equations-block {
+      background: var(--bg);
+      border: 1px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 0.9rem 1rem;
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 0.55rem;
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      line-height: 1.5;
+      color: var(--text);
+    }
+
+    @media (min-width: 680px) {
+      .equations-block {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 0.65rem 1.25rem;
+      }
+    }
+
+    .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      gap: 0.35rem 0.5rem;
+      min-width: 0;
+    }
+
+    .eq-expr {
+      color: var(--cyan);
+      font-weight: 600;
+      overflow-wrap: break-word;
+    }
+
+    .eq-note {
+      color: var(--text-dim);
+      font-size: 0.72rem;
+    }
+
     .footer-note {
       text-align: center;
       font-family: var(--font-mono);
@@ -690,6 +750,27 @@
       </div>
     </section>
 
+    <section class="card equations-card" aria-labelledby="how-it-works-title">
+      <h2 id="how-it-works-title" class="equations-title">How It Works &amp; Equations</h2>
+      <p class="equations-copy">A 3D laser profiler captures one line along X at a time while motion creates the Y axis from your scan rate. Matching Y-pitch (dy) to X-resolution (dx) keeps features isotropic—if dy is larger, profiles stretch along travel; if dy is smaller, profiles squash and waste bandwidth.</p>
+      <div class="equations-block">
+        <div class="eq-row">
+          <span class="eq-expr">dy (&micro;m) = v (mm/s) &divide; f (kHz)</span>
+          <span class="eq-note">(1 mm/s &divide; 1 kHz = 1 &micro;m/profile)</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">Aspect Ratio = dy &divide; dx</span>
+          <span class="eq-note">(ideal 1:1 within 0.90&ndash;1.11)</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">f_opt (kHz) = v (mm/s) &divide; dx (&micro;m)</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">v_max (mm/s) = f (kHz) &times; dx (&micro;m)</span>
+        </div>
+      </div>
+    </section>
+
     <footer class="footer-note">
       parassyedali.com &middot; square-pixel sizer
     </footer>
@@ -766,7 +847,7 @@
       }
 
       function classifyRatio(ratio) {
-        if (ratio >= 0.90 && ratio <= 1.10) {
+        if (ratio >= 0.90 && ratio <= 1.11) {
           return {
             label: 'Square',
             color: '#10B981',
@@ -775,7 +856,7 @@
             caption: 'Isotropic 1:1 sampling footprint along travel axis (Y)'
           };
         }
-        if (ratio > 1.10 && ratio <= 1.50) {
+        if (ratio > 1.11 && ratio <= 1.50) {
           return {
             label: 'Slightly Stretched',
             color: '#F59E0B',

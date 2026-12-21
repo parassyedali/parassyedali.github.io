@@ -405,6 +405,110 @@
       color: var(--cyan);
     }
 
+    /* Compact Decision Logic Section */
+    .logic-section {
+      margin-top: 36px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+    }
+
+    .logic-heading {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin: 0 0 10px;
+    }
+
+    .logic-copy {
+      font-size: 13.5px;
+      line-height: 1.6;
+      color: var(--muted);
+      margin: 0 0 16px;
+      max-width: 62ch;
+    }
+
+    .rule-block {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 14px 16px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.55;
+      color: var(--text);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .rule-row {
+      display: grid;
+      grid-template-columns: minmax(0, 195px) 16px minmax(0, 1fr);
+      gap: 6px 8px;
+      align-items: baseline;
+      padding: 4px 0;
+    }
+
+    .rule-key {
+      color: var(--muted);
+      overflow-wrap: break-word;
+    }
+
+    .rule-arrow {
+      color: var(--cyan);
+      text-align: center;
+    }
+
+    .rule-val {
+      color: var(--text-strong);
+      overflow-wrap: break-word;
+    }
+
+    .rule-val-muted {
+      color: var(--muted);
+      overflow-wrap: break-word;
+    }
+
+    .rule-divider {
+      height: 1px;
+      background: rgba(148, 163, 184, 0.12);
+      margin: 10px 0;
+    }
+
+    @media (max-width: 560px) {
+      .logic-section {
+        margin-top: 28px;
+        padding-top: 20px;
+      }
+
+      .rule-block {
+        padding: 12px 13px;
+        font-size: 11.5px;
+      }
+
+      .rule-row {
+        grid-template-columns: 1fr;
+        gap: 2px;
+        padding: 5px 0;
+      }
+
+      .rule-arrow {
+        display: none;
+      }
+
+      .rule-val::before {
+        content: '\2192  ';
+        color: var(--cyan);
+      }
+
+      .rule-val-muted::before {
+        content: '\2192  ';
+        color: var(--amber);
+      }
+    }
+
     /* Compact Mobile Footer */
     footer {
       border-top: 1px solid rgba(148, 163, 184, 0.08);
@@ -549,6 +653,46 @@
           </div>
         </div>
       </div>
+
+      <section class="logic-section" aria-labelledby="logicHeading">
+        <h2 class="logic-heading" id="logicHeading">How It Works &amp; Decision Logic</h2>
+        <p class="logic-copy">
+          Optical physics dictates the winning modality before software thresholds or AI models ever run. Choosing the illumination and sensor geometry that turns your defect into strong raw contrast removes most downstream complexity.
+        </p>
+        <div class="rule-block" role="region" aria-label="Optical modality decision rules">
+          <div class="rule-row">
+            <span class="rule-key">Height / Step / Volume</span>
+            <span class="rule-arrow" aria-hidden="true">&rarr;</span>
+            <span class="rule-val">3D Laser Triangulation</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-key">Subtle Dents / Scratches</span>
+            <span class="rule-arrow" aria-hidden="true">&rarr;</span>
+            <span class="rule-val">Photometric Stereo</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-key">Edge / Presence / FOD</span>
+            <span class="rule-arrow" aria-hidden="true">&rarr;</span>
+            <span class="rule-val">2D Darkfield</span>
+          </div>
+          <div class="rule-divider" aria-hidden="true"></div>
+          <div class="rule-row">
+            <span class="rule-key">Fine (&lt; 10 &micro;m)</span>
+            <span class="rule-arrow" aria-hidden="true">&rarr;</span>
+            <span class="rule-val-muted">Tightens glare, motion, or micro-contrast caveat; runner-up shifts to confocal / darkfield / stereo</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-key">Medium (10&ndash;50 &micro;m)</span>
+            <span class="rule-arrow" aria-hidden="true">&rarr;</span>
+            <span class="rule-val-muted">Balances inline speed vs. occlusion; runner-up pairs adjacent 3D / stereo option</span>
+          </div>
+          <div class="rule-row">
+            <span class="rule-key">Coarse (&gt; 50 &micro;m)</span>
+            <span class="rule-arrow" aria-hidden="true">&rarr;</span>
+            <span class="rule-val-muted">Flags FOV trade-offs, relative-tilt limits, or missing Z-height; runner-up shifts to 2D / 3D</span>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 

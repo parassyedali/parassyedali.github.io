@@ -420,6 +420,52 @@
       box-shadow: inset 0 0 0 1px rgba(34, 211, 238, 0.35);
     }
 
+    /* Compact How It Works & Equations section */
+    .math-card {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .math-title {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+    }
+
+    .math-prose {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--text-dim);
+      max-width: 78ch;
+    }
+
+    .eq-block {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.65;
+      color: var(--text);
+      overflow-x: auto;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+
+    .eq-block .eq-comment {
+      color: var(--text-muted);
+    }
+
     @media (max-width: 680px) {
       .wrap {
         padding: 0 12px 28px;
@@ -547,6 +593,25 @@
           <button type="button" class="seg-btn" id="btn-dual" role="tab" aria-selected="false" data-mode="dual">Dual Opposing Heads</button>
         </div>
       </div>
+    </section>
+
+    <section class="math-card" aria-labelledby="math-heading">
+      <h2 class="math-title" id="math-heading">How It Works &amp; Equations</h2>
+      <p class="math-prose">A laser triangulation profiler projects its sheet straight down while the camera views the groove floor at angle &theta;, so rays returning from near the wall clip on the top lip and create an occluded dead zone. Adding an opposing second head mirrors that shadow to the opposite side, recovering most—or all—of the floor as long as the groove is wider than twice the shadow width.</p>
+      <pre class="eq-block"><span class="eq-comment">// Single-head shadow width (vertical laser, camera at +&theta;)</span>
+S = D &middot; tan(&theta;)
+
+<span class="eq-comment">// Ray exit-coordinate visibility check across centered floor x &isin; [-W/2, +W/2]</span>
+x_top = x + D &middot; tan(&gamma;) &isin; [-W/2, +W/2]
+  &bull; Head 1 (&gamma; = +&theta;):  V&#x2081; = [-W/2, min(+W/2, +W/2 &minus; S)]
+  &bull; Head 2 (&gamma; = &minus;&theta;):  V&#x2082; = [max(&minus;W/2, &minus;W/2 + S), +W/2]
+
+<span class="eq-comment">// Dual-head interval partition &amp; coverage</span>
+Overlap = V&#x2081; &cap; V&#x2082;          <span class="eq-comment">(seen by both heads)</span>
+H1 Only = V&#x2081; \ V&#x2082;          <span class="eq-comment">(Head 1 only)</span>
+H2 Only = V&#x2082; \ V&#x2081;          <span class="eq-comment">(Head 2 only)</span>
+Blind   = [-W/2, +W/2] \ (V&#x2081; &cup; V&#x2082;)
+Visible % = (|V&#x2081; &cup; V&#x2082;| / W) &times; 100</pre>
     </section>
   </div>
 

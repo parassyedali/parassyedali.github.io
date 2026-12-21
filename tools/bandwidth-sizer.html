@@ -65,7 +65,7 @@
       align-items: center;
       justify-content: space-between;
       gap: 12px;
-      margin-bottom: 24px;
+      margin-bottom: 22px;
       min-width: 0;
     }
 
@@ -97,7 +97,7 @@
     }
 
     .page-head {
-      margin-bottom: 24px;
+      margin-bottom: 20px;
     }
 
     .page-title {
@@ -254,6 +254,7 @@
       font-weight: 600;
       color: var(--emerald);
       transition: color 0.2s ease;
+      flex-shrink: 0;
     }
 
     .meter-pct.state-amber { color: var(--amber); }
@@ -308,6 +309,44 @@
       font-weight: 600;
     }
 
+    /* Mode Toggle */
+    .mode-toggle {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+      background: var(--surface);
+      padding: 4px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .mode-btn {
+      appearance: none;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      font-weight: 600;
+      padding: 9px 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+      line-height: 1.25;
+    }
+
+    .mode-btn:hover {
+      color: var(--text);
+    }
+
+    .mode-btn[aria-pressed="true"] {
+      background: rgba(34, 211, 238, 0.12);
+      border-color: rgba(34, 211, 238, 0.42);
+      color: var(--cyan);
+    }
+
     /* Controls */
     .controls {
       display: grid;
@@ -318,6 +357,10 @@
       display: grid;
       gap: 10px;
       min-width: 0;
+    }
+
+    .control-group.is-hidden {
+      display: none;
     }
 
     .control-head {
@@ -477,8 +520,59 @@
       color: rgba(34, 211, 238, 0.8);
     }
 
+    /* How It Works & Equations */
+    .equations-card {
+      margin-top: 18px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px 20px;
+    }
+
+    .eq-title {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 10px;
+    }
+
+    .eq-copy {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .eq-block {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      line-height: 1.75;
+      color: var(--text);
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+    }
+
+    .eq-line {
+      white-space: nowrap;
+    }
+
+    .eq-key {
+      color: var(--text-dim);
+      margin-right: 6px;
+    }
+
+    .eq-accent {
+      color: var(--cyan);
+    }
+
     .foot-note {
-      margin-top: 16px;
+      margin-top: 14px;
       text-align: center;
       font-family: var(--font-mono);
       font-size: 0.7rem;
@@ -495,8 +589,17 @@
         border-radius: 14px;
       }
 
+      .equations-card {
+        padding: 16px 14px;
+      }
+
       .link-badge-wrap {
         align-items: flex-start;
+      }
+
+      .mode-btn {
+        font-size: 0.74rem;
+        padding: 8px 6px;
       }
 
       .segmented {
@@ -509,6 +612,11 @@
 
       .seg-btn span {
         font-size: 0.64rem;
+      }
+
+      .eq-block {
+        font-size: 0.68rem;
+        padding: 10px 11px;
       }
     }
   </style>
@@ -549,7 +657,7 @@
 
         <div class="meter-wrap">
           <div class="meter-meta">
-            <span id="meterLabel">Link Utilization (85% target line)</span>
+            <span id="meterLabel">1 GigE utilization (85% target line)</span>
             <span class="meter-pct" id="meterPct">37.2%</span>
           </div>
           <div class="meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="37" id="meterTrack">
@@ -564,47 +672,76 @@
         </div>
       </div>
 
+      <div class="mode-toggle" role="group" aria-label="Camera Mode">
+        <button type="button" class="mode-btn" data-mode="line" aria-pressed="true">Line / 3D Profiler</button>
+        <button type="button" class="mode-btn" data-mode="area" aria-pressed="false">2D Area Camera</button>
+      </div>
+
       <div class="controls">
         <div class="control-group">
           <div class="control-head">
-            <label class="control-label" for="widthNum">Profile / Image Width</label>
+            <label class="control-label" for="widthNum" id="widthLabel">Profile Width</label>
             <div class="value-box">
               <input class="num-input" id="widthNum" type="number" min="512" max="4096" step="64" value="2048" inputmode="numeric">
               <span class="num-unit">px</span>
             </div>
           </div>
-          <input id="widthRange" type="range" min="512" max="4096" step="64" value="2048" aria-label="Profile or image width in pixels">
+          <input id="widthRange" type="range" min="512" max="4096" step="64" value="2048" aria-label="Width in pixels">
           <div class="range-bounds"><span>512 px</span><span>4096 px</span></div>
         </div>
 
-        <div class="control-group">
+        <div class="control-group is-hidden" id="heightGroup">
           <div class="control-head">
-            <label class="control-label" for="rateNum">Rate</label>
+            <label class="control-label" for="heightNum">Image Height</label>
+            <div class="value-box">
+              <input class="num-input" id="heightNum" type="number" min="256" max="4096" step="64" value="1024" inputmode="numeric">
+              <span class="num-unit">px</span>
+            </div>
+          </div>
+          <input id="heightRange" type="range" min="256" max="4096" step="64" value="1024" aria-label="Image height in pixels">
+          <div class="range-bounds"><span>256 px</span><span>4096 px</span></div>
+        </div>
+
+        <div class="control-group" id="rateGroup">
+          <div class="control-head">
+            <label class="control-label" for="rateNum">Scan Rate</label>
             <div class="value-box">
               <input class="num-input" id="rateNum" type="number" min="0.5" max="40" step="0.5" value="10" inputmode="decimal">
               <span class="num-unit">kHz</span>
             </div>
           </div>
-          <input id="rateRange" type="range" min="0.5" max="40" step="0.5" value="10" aria-label="Acquisition rate in kilohertz">
+          <input id="rateRange" type="range" min="0.5" max="40" step="0.5" value="10" aria-label="Scan rate in kilohertz">
           <div class="range-bounds"><span>0.5 kHz</span><span>40 kHz</span></div>
+        </div>
+
+        <div class="control-group is-hidden" id="fpsGroup">
+          <div class="control-head">
+            <label class="control-label" for="fpsNum">Frame Rate</label>
+            <div class="value-box">
+              <input class="num-input" id="fpsNum" type="number" min="1" max="500" step="1" value="60" inputmode="numeric">
+              <span class="num-unit">FPS</span>
+            </div>
+          </div>
+          <input id="fpsRange" type="range" min="1" max="500" step="1" value="60" aria-label="Frame rate in frames per second">
+          <div class="range-bounds"><span>1 FPS</span><span>500 FPS</span></div>
         </div>
 
         <div class="control-group">
           <div class="control-head">
-            <span class="control-label" id="bytesLabel">Bytes per Sample</span>
+            <span class="control-label" id="bytesLabel">Bytes / Sample</span>
           </div>
           <div class="segmented" role="group" aria-labelledby="bytesLabel">
             <button type="button" class="seg-btn" data-bytes="1" aria-pressed="false">
               <strong>1 B</strong>
-              <span>8-bit</span>
+              <span id="bytesSub1">8-bit</span>
             </button>
             <button type="button" class="seg-btn" data-bytes="2" aria-pressed="true">
               <strong>2 B</strong>
-              <span>16-bit Z</span>
+              <span id="bytesSub2">16-bit Z</span>
             </button>
             <button type="button" class="seg-btn" data-bytes="3" aria-pressed="false">
               <strong>3 B</strong>
-              <span>Z + Intensity</span>
+              <span id="bytesSub3">Z + I</span>
             </button>
           </div>
         </div>
@@ -623,7 +760,20 @@
       </div>
     </section>
 
-    <p class="foot-note">Sustained usable caps: 1G (110) · 2.5G (275) · 5G (550) · 10G (1100) · CXP (3100 MB/s) · ≤85% target</p>
+    <section class="equations-card" aria-label="How It Works and Equations">
+      <h2 class="eq-title">How It Works &amp; Equations</h2>
+      <p class="eq-copy">
+        This tool sizes aggregate payload bandwidth against sustained usable link capacity rather than peak sticker ratings, targeting &le;85% headroom to absorb packet overhead and trigger bursts. Storage figures assume 100% continuous raw capture; in production, NG-only or triggered logging cuts disk demand sharply.
+      </p>
+      <div class="eq-block">
+        <div class="eq-line"><span class="eq-key">Line/3D:</span> B/s = width &times; (rate_kHz &times; 1,000) &times; bytes &times; sensors</div>
+        <div class="eq-line"><span class="eq-key">2D Area:</span> B/s = width &times; height &times; fps &times; bytes &times; sensors</div>
+        <div class="eq-line"><span class="eq-key">Rate:   </span> <span class="eq-accent">MB/s</span> = B/s &divide; 1e6 &nbsp;|&nbsp; <span class="eq-accent">Gbps</span> = MB/s &times; 8 &divide; 1,000</div>
+        <div class="eq-line"><span class="eq-key">Storage:</span> <span class="eq-accent">GB/hr</span> = (B/s &times; 3,600) &divide; 1e9 &nbsp;|&nbsp; <span class="eq-accent">TB/8hr</span> = GB/hr &times; 8 &divide; 1,000</div>
+      </div>
+    </section>
+
+    <p class="foot-note">Sustained usable caps: 1G (110) · 2.5G (275) · 5G (550) · 10G (1,100) · CXP (3,100 MB/s) · &le;85% target</p>
   </main>
 
   <script>
@@ -640,10 +790,24 @@
 
       var TARGET_RATIO = 0.85;
 
+      var modeButtons = document.querySelectorAll('.mode-btn');
+      var widthLabel = document.getElementById('widthLabel');
+      var heightGroup = document.getElementById('heightGroup');
+      var rateGroup = document.getElementById('rateGroup');
+      var fpsGroup = document.getElementById('fpsGroup');
+      var bytesLabel = document.getElementById('bytesLabel');
+      var bytesSub1 = document.getElementById('bytesSub1');
+      var bytesSub2 = document.getElementById('bytesSub2');
+      var bytesSub3 = document.getElementById('bytesSub3');
+
       var widthRange = document.getElementById('widthRange');
       var widthNum = document.getElementById('widthNum');
+      var heightRange = document.getElementById('heightRange');
+      var heightNum = document.getElementById('heightNum');
       var rateRange = document.getElementById('rateRange');
       var rateNum = document.getElementById('rateNum');
+      var fpsRange = document.getElementById('fpsRange');
+      var fpsNum = document.getElementById('fpsNum');
       var sensorRange = document.getElementById('sensorRange');
       var sensorNum = document.getElementById('sensorNum');
       var segButtons = document.querySelectorAll('.seg-btn');
@@ -661,8 +825,11 @@
       var storageShift = document.getElementById('storageShift');
 
       var state = {
+        mode: 'line',
         width: 2048,
+        height: 1024,
         rateKHz: 10,
+        fps: 60,
         bytesPerSample: 2,
         sensors: 1
       };
@@ -688,10 +855,35 @@
         return val.toFixed(1);
       }
 
+      function applyModeUI() {
+        var isArea = state.mode === 'area';
+
+        for (var i = 0; i < modeButtons.length; i++) {
+          var active = modeButtons[i].getAttribute('data-mode') === state.mode;
+          modeButtons[i].setAttribute('aria-pressed', active ? 'true' : 'false');
+        }
+
+        widthLabel.textContent = isArea ? 'Image Width' : 'Profile Width';
+        heightGroup.classList.toggle('is-hidden', !isArea);
+        rateGroup.classList.toggle('is-hidden', isArea);
+        fpsGroup.classList.toggle('is-hidden', !isArea);
+
+        bytesLabel.textContent = isArea ? 'Bytes / Pixel' : 'Bytes / Sample';
+        bytesSub1.textContent = '8-bit';
+        bytesSub2.textContent = isArea ? '12/16-bit' : '16-bit Z';
+        bytesSub3.textContent = isArea ? 'RGB' : 'Z + I';
+      }
+
       function render() {
-        var bytesPerSec = state.width * (state.rateKHz * 1000) * state.bytesPerSample * state.sensors;
+        var bytesPerSec;
+        if (state.mode === 'area') {
+          bytesPerSec = state.width * state.height * state.fps * state.bytesPerSample * state.sensors;
+        } else {
+          bytesPerSec = state.width * (state.rateKHz * 1000) * state.bytesPerSample * state.sensors;
+        }
+
         var mbPerSec = bytesPerSec / 1e6;
-        var gbps = (bytesPerSec * 8) / 1e9;
+        var gbps = (mbPerSec * 8) / 1000;
         var gbPerHour = (bytesPerSec * 3600) / 1e9;
         var tbPerShift = (gbPerHour * 8) / 1000;
 
@@ -710,7 +902,7 @@
         aggRateGbps.textContent = gbps.toFixed(2) + ' Gbps sustained';
 
         interfaceName.textContent = iface.name;
-        interfaceCap.textContent = iface.usableMBs + ' MB/s usable';
+        interfaceCap.textContent = iface.usableMBs.toLocaleString('en-US') + ' MB/s usable';
         interfaceBadge.className = 'link-badge' + (statusClass ? ' ' + statusClass : '');
 
         meterPct.textContent = utilPct.toFixed(1) + '%';
@@ -761,8 +953,20 @@
       }
 
       bindPair(widthRange, widthNum, 'width', 512, 4096, true);
+      bindPair(heightRange, heightNum, 'height', 256, 4096, true);
       bindPair(rateRange, rateNum, 'rateKHz', 0.5, 40, false);
+      bindPair(fpsRange, fpsNum, 'fps', 1, 500, true);
       bindPair(sensorRange, sensorNum, 'sensors', 1, 8, true);
+
+      for (var m = 0; m < modeButtons.length; m++) {
+        modeButtons[m].addEventListener('click', function () {
+          var nextMode = this.getAttribute('data-mode');
+          if (nextMode !== 'line' && nextMode !== 'area') return;
+          state.mode = nextMode;
+          applyModeUI();
+          render();
+        });
+      }
 
       for (var i = 0; i < segButtons.length; i++) {
         segButtons[i].addEventListener('click', function () {
@@ -776,6 +980,7 @@
         });
       }
 
+      applyModeUI();
       render();
     })();
   </script>

@@ -484,6 +484,81 @@
       gap: 18px;
     }
 
+    /* Compact How It Works & Equations */
+    .notes-card {
+      margin-top: 16px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px 18px;
+    }
+
+    .notes-card h2 {
+      margin: 0 0 8px;
+      font-family: var(--mono);
+      font-size: 11px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+
+    .notes-card p {
+      margin: 0 0 12px;
+      font-size: 13px;
+      line-height: 1.55;
+      color: var(--muted);
+    }
+
+    .eq-block {
+      margin: 0;
+      padding: 12px 14px;
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: var(--mono);
+      font-size: 12px;
+      line-height: 1.75;
+      color: var(--text);
+      overflow-x: auto;
+    }
+
+    .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      gap: 2px 12px;
+    }
+
+    .eq-lhs {
+      color: var(--cyan);
+    }
+
+    .eq-lhs.amber {
+      color: var(--amber);
+    }
+
+    .eq-note {
+      color: var(--dim);
+      font-size: 11px;
+    }
+
+    .eq-thresholds {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px 14px;
+      font-size: 11px;
+      color: var(--muted);
+    }
+
+    .eq-thresholds strong {
+      color: var(--text);
+      font-weight: 500;
+    }
+
     @media (max-width: 520px) {
       body {
         padding: 0 12px 24px;
@@ -676,6 +751,22 @@
               </div>
               <div class="scale-ticks"><span>-25°</span><span>0°</span><span>+25°</span></div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="notes-card" aria-labelledby="howItWorksTitle">
+        <h2 id="howItWorksTitle">How It Works &amp; Equations</h2>
+        <p>Smooth metals act like mirrors, obeying <strong>angle in = angle out</strong> around the surface normal so the laser reflects straight into a narrow specular cone. Tilting the rigid sensor by <code>α</code> rotates both the laser and camera while flipping the reflected peak to <code>-α</code>, letting you sweep the camera axis clear of the glare lobe.</p>
+        <div class="eq-block" aria-label="Geometry equations">
+          <div class="eq-row"><span><span class="eq-lhs amber">γ_L</span> = α</span><span class="eq-note">incoming laser angle vs. normal</span></div>
+          <div class="eq-row"><span><span class="eq-lhs amber">γ_ref</span> = -α</span><span class="eq-note">reflected specular peak</span></div>
+          <div class="eq-row"><span><span class="eq-lhs">γ_cam</span> = α - θ</span><span class="eq-note">camera axis (θ from laser)</span></div>
+          <div class="eq-row"><span><span class="eq-lhs">Δ</span> = |γ_cam - γ_ref| = |2α - θ|</span><span class="eq-note">angular clearance</span></div>
+          <div class="eq-thresholds">
+            <span><strong>Matte:</strong> ≤5° blowout / ≤12° risk</span>
+            <span><strong>Brushed Metal:</strong> ≤15° / ≤28°</span>
+            <span><strong>Mirror:</strong> ≤9° / ≤16°</span>
           </div>
         </div>
       </section>
