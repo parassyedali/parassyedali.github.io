@@ -418,6 +418,9 @@
       color: inherit;
       transition: border-color 0.2s ease, background-color 0.2s ease;
     }
+    .lab-card + .lab-card {
+      margin-top: 16px;
+    }
     .lab-card:hover {
       border-color: rgba(34, 211, 238, 0.45);
       background-color: rgba(34, 211, 238, 0.03);
@@ -835,6 +838,20 @@
             <span class="blog-tag hud-tag">LOCAL + OPTIONAL VLM</span>
           </div>
           <p class="lab-desc">Luminance, glare, and lighting-geometry analyzer. Runs locally in your browser by default, with optional VLM critique when you opt in.</p>
+        </div>
+        <span class="lab-arrow" aria-hidden="true">&rarr;</span>
+      </a>
+      <a href="/tools/optics-sizer.html" class="roi-box lab-card">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="lab-card-main">
+          <div class="lab-title-row">
+            <span class="lab-title">Optics, Resolution &amp; Motion-Blur Sizer</span>
+            <span class="blog-tag hud-tag">LOCAL / CALCULATOR</span>
+          </div>
+          <p class="lab-desc">Size industrial machine vision FOV, sensor resolution, magnification, Airy disk diffraction, Z-variation perspective error, and motion blur locally in your browser.</p>
         </div>
         <span class="lab-arrow" aria-hidden="true">&rarr;</span>
       </a>

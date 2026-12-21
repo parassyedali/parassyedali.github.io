@@ -1,0 +1,1638 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Optics, Resolution &amp; Motion-Blur Sizer — Paras Syed Ali</title>
+  <meta name="description" content="Interactive optical calibration HUD for sizing industrial machine vision FOV, sensor resolution, magnification, Airy disk diffraction, Z-variation perspective error, and motion blur." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!-- Cloudflare Web Analytics -->
+  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script>
+  <style>
+    :root {
+      --bg: #080B10;
+      --bg-grid: rgba(34, 211, 238, 0.045);
+      --panel: #0F141D;
+      --panel-alt: #131A26;
+      --border: #1E293B;
+      --border-cyan: rgba(34, 211, 238, 0.28);
+      --text: #E2E8F0;
+      --text-muted: #94A3B8;
+      --text-dim: #64748B;
+      --cyan: #22D3EE;
+      --cyan-soft: rgba(34, 211, 238, 0.12);
+      --amber: #F59E0B;
+      --amber-soft: rgba(245, 158, 11, 0.12);
+      --green: #10B981;
+      --green-soft: rgba(16, 185, 129, 0.12);
+      --red: #EF4444;
+      --red-soft: rgba(239, 68, 68, 0.12);
+      --radius: 10px;
+      --mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg);
+      background-image:
+        linear-gradient(to right, var(--bg-grid) 1px, transparent 1px),
+        linear-gradient(to bottom, var(--bg-grid) 1px, transparent 1px);
+      background-size: 36px 36px;
+      color: var(--text);
+      font-family: var(--sans);
+      font-size: 14px;
+      line-height: 1.5;
+      overflow-x: clip;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    /* Header / Nav: strictly 2 rows max at 320px/375px */
+    .site-header {
+      position: sticky;
+      top: 0;
+      z-index: 50;
+      background: rgba(8, 11, 16, 0.88);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-wrap {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 10px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-family: var(--mono);
+      font-size: 13px;
+      font-weight: 600;
+      letter-spacing: 0.03em;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .brand-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px rgba(34, 211, 238, 0.85);
+      flex-shrink: 0;
+    }
+
+    .brand-sub {
+      color: var(--text-dim);
+      font-weight: 400;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      font-family: var(--mono);
+      font-size: 12px;
+      color: var(--text-muted);
+      white-space: nowrap;
+    }
+
+    .nav-links a {
+      transition: color 0.15s ease;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: var(--cyan);
+    }
+
+    .nav-sep {
+      color: var(--border);
+      user-select: none;
+    }
+
+    @media (max-width: 520px) {
+      .nav-wrap {
+        padding: 8px 12px;
+        gap: 6px 10px;
+        justify-content: center;
+      }
+      .brand {
+        font-size: 12px;
+      }
+      .nav-links {
+        width: 100%;
+        justify-content: center;
+        gap: 8px;
+        font-size: 11px;
+      }
+      .nav-sep {
+        display: none;
+      }
+    }
+
+    @media (max-width: 360px) {
+      .nav-links {
+        gap: 6px;
+        font-size: 10.5px;
+      }
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 24px 16px 56px;
+    }
+
+    /* Top Hero Header */
+    .tool-hero {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 20px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .eyebrow {
+      font-family: var(--mono);
+      font-size: 11px;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .hero-title {
+      margin: 0 0 6px;
+      font-size: clamp(22px, 3vw, 30px);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: #F8FAFC;
+      line-height: 1.15;
+    }
+
+    .hero-desc {
+      margin: 0;
+      color: var(--text-muted);
+      max-width: 66ch;
+      font-size: 13.5px;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .sibling-link {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--cyan);
+      border: 1px solid var(--border-cyan);
+      background: var(--cyan-soft);
+      padding: 6px 11px;
+      border-radius: 6px;
+      transition: background 0.15s ease, transform 0.15s ease;
+      white-space: nowrap;
+    }
+
+    .sibling-link:hover {
+      background: rgba(34, 211, 238, 0.2);
+    }
+
+    /* Preset Strip */
+    .preset-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 18px;
+    }
+
+    .preset-label {
+      font-family: var(--mono);
+      font-size: 11px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-right: 4px;
+    }
+
+    .preset-btn {
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+      background: var(--panel);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .preset-btn:hover {
+      border-color: var(--border-cyan);
+      color: var(--text);
+    }
+
+    .preset-btn.active {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    /* Workspace Grid */
+    .workspace {
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .workspace {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    /* HUD Panels */
+    .panel {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      position: relative;
+    }
+
+    .panel::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      left: 14px;
+      width: 28px;
+      height: 2px;
+      background: var(--cyan);
+      opacity: 0.7;
+      border-radius: 2px;
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 1px solid rgba(30, 41, 59, 0.85);
+    }
+
+    .panel-title {
+      margin: 0;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.09em;
+      color: var(--text);
+    }
+
+    .panel-tag {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+    }
+
+    /* Form Controls */
+    .controls-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .field-group {
+      border-top: 1px solid rgba(30, 41, 59, 0.7);
+      padding-top: 12px;
+    }
+
+    .field-group:first-child {
+      border-top: none;
+      padding-top: 0;
+    }
+
+    .group-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      letter-spacing: 0.09em;
+      text-transform: uppercase;
+      color: var(--cyan);
+      margin-bottom: 9px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      min-width: 0;
+    }
+
+    .field label {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .field .unit {
+      font-family: var(--mono);
+      font-size: 10px;
+      color: var(--text-dim);
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      background: #090D14;
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 9px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 2px rgba(34, 211, 238, 0.14);
+    }
+
+    input[type="number"]:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    /* Segmented Toggle */
+    .seg-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: #090D14;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 2px;
+      gap: 2px;
+      margin-bottom: 8px;
+    }
+
+    .seg-btn {
+      font-family: var(--mono);
+      font-size: 11px;
+      background: transparent;
+      color: var(--text-muted);
+      border: none;
+      border-radius: 4px;
+      padding: 5px 6px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .seg-btn.active {
+      background: var(--cyan-soft);
+      color: var(--cyan);
+      box-shadow: inset 0 0 0 1px var(--border-cyan);
+    }
+
+    /* Chip Presets (Wavelength) */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 6px;
+    }
+
+    .chip-btn {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      padding: 4px 8px;
+      border-radius: 5px;
+      border: 1px solid var(--border);
+      background: #090D14;
+      color: var(--text-muted);
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .chip-btn:hover {
+      border-color: var(--border-cyan);
+      color: var(--text);
+    }
+
+    .chip-btn.active {
+      border-color: var(--cyan);
+      background: var(--cyan-soft);
+      color: var(--cyan);
+    }
+
+    /* Outputs Column */
+    .outputs-col {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    /* Status Badges */
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-family: var(--mono);
+      font-size: 10.5px;
+      font-weight: 600;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .badge-pass {
+      color: var(--green);
+      background: var(--green-soft);
+      border: 1px solid rgba(16, 185, 129, 0.35);
+    }
+
+    .badge-warn {
+      color: var(--amber);
+      background: var(--amber-soft);
+      border: 1px solid rgba(245, 158, 11, 0.35);
+    }
+
+    .badge-risk {
+      color: var(--red);
+      background: var(--red-soft);
+      border: 1px solid rgba(239, 68, 68, 0.35);
+    }
+
+    .badge-info {
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid var(--border-cyan);
+    }
+
+    /* KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 460px) {
+      .kpi-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .kpi-card {
+      background: var(--panel-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 13px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      min-width: 0;
+    }
+
+    .kpi-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .kpi-label {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .kpi-val {
+      font-family: var(--mono);
+      font-size: 19px;
+      font-weight: 700;
+      color: #F8FAFC;
+      line-height: 1.2;
+      word-break: break-word;
+    }
+
+    .kpi-sub {
+      font-size: 11.5px;
+      color: var(--text-muted);
+      line-height: 1.38;
+    }
+
+    /* Schematic SVG Container */
+    .schematic-wrap {
+      background: #090D14;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 10px;
+      overflow: hidden;
+    }
+
+    .schematic-wrap svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Verdict Box */
+    .verdict-card {
+      background: linear-gradient(135deg, rgba(15, 20, 29, 0.98), rgba(14, 24, 34, 0.95));
+      border: 1px solid var(--border-cyan);
+      border-radius: var(--radius);
+      padding: 16px;
+    }
+
+    .verdict-list {
+      margin: 8px 0 0;
+      padding: 0;
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .verdict-item {
+      display: flex;
+      gap: 9px;
+      align-items: flex-start;
+      font-size: 13px;
+      color: var(--text);
+      line-height: 1.45;
+    }
+
+    .verdict-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      margin-top: 6px;
+      flex-shrink: 0;
+    }
+
+    /* Detailed Math Table */
+    .formula-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (max-width: 680px) {
+      .formula-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .formula-box {
+      background: #090D14;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    .formula-box strong {
+      color: var(--cyan);
+      display: block;
+      margin-bottom: 3px;
+      font-size: 11px;
+      letter-spacing: 0.04em;
+    }
+
+    .formula-box code {
+      color: var(--text);
+      font-family: var(--mono);
+      font-size: 11px;
+    }
+
+    .site-footer {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 20px 16px 32px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      font-family: var(--mono);
+      font-size: 11.5px;
+      color: var(--text-dim);
+    }
+
+    .site-footer a:hover {
+      color: var(--cyan);
+    }
+
+    .status-note {
+      font-family: var(--mono);
+      font-size: 10.5px;
+      color: var(--text-dim);
+      margin-top: 6px;
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-wrap">
+      <a class="brand" href="/">
+        <span class="brand-dot" aria-hidden="true"></span>
+        <span>PARAS SYED ALI</span>
+        <span class="brand-sub">// LAB</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="/#about">About</a>
+        <span class="nav-sep" aria-hidden="true">·</span>
+        <a href="/#frames">Frames</a>
+        <span class="nav-sep" aria-hidden="true">·</span>
+        <a href="/#logs">Logs</a>
+        <span class="nav-sep" aria-hidden="true">·</span>
+        <a href="/#lab" class="active">Lab</a>
+        <span class="nav-sep" aria-hidden="true">·</span>
+        <a href="/#contact">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <section class="tool-hero">
+      <div>
+        <div class="eyebrow">
+          <span>Machine Vision · AI · Automation</span>
+          <span>/</span>
+          <span>Lab Tool 01</span>
+        </div>
+        <h1 class="hero-title">Optics, Resolution &amp; Motion-Blur Sizer</h1>
+        <p class="hero-desc">
+          First-principles camera, lens, diffraction, perspective-error, and shutter checks before you buy hardware or fight software thresholds on the floor.
+        </p>
+      </div>
+      <div class="hero-actions">
+        <a class="sibling-link" href="/tools/lighting-advisor.html">Lighting Advisor →</a>
+      </div>
+    </section>
+
+    <div class="preset-bar" role="group" aria-label="Inspection presets">
+      <span class="preset-label">Presets:</span>
+      <button type="button" class="preset-btn active" data-preset="fastener">Fastener Metrology (25 mm)</button>
+      <button type="button" class="preset-btn" data-preset="scratch">Surface Scratch Detect</button>
+      <button type="button" class="preset-btn" data-preset="conveyor">High-Speed Conveyor</button>
+      <button type="button" class="preset-btn" data-preset="macro">Macro Close-Up (β' &gt; 0.25)</button>
+    </div>
+
+    <div class="workspace">
+      <!-- LEFT: INPUTS -->
+      <section class="panel" aria-label="Optical inputs">
+        <div class="panel-header">
+          <h2 class="panel-title">01. System Parameters</h2>
+          <span class="panel-tag">LIVE SOLVER</span>
+        </div>
+
+        <div class="controls-stack">
+          <!-- FOV & Feature -->
+          <div class="field-group">
+            <div class="group-label">
+              <span>Target &amp; Field of View</span>
+              <span>mm</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="partW">Part / Feature W <span class="unit">mm</span></label>
+                <input id="partW" type="number" step="0.5" min="0.5" value="25" />
+              </div>
+              <div class="field">
+                <label for="partH">Part / Feature H <span class="unit">mm</span></label>
+                <input id="partH" type="number" step="0.5" min="0.5" value="18" />
+              </div>
+              <div class="field">
+                <label for="posTol">Position Tol (±) <span class="unit">mm</span></label>
+                <input id="posTol" type="number" step="0.1" min="0" value="2.5" />
+              </div>
+              <div class="field">
+                <label for="fovMargin">Safety Margin <span class="unit">%</span></label>
+                <input id="fovMargin" type="number" step="1" min="0" max="100" value="20" />
+              </div>
+            </div>
+
+            <div class="grid-2" style="margin-top: 10px;">
+              <div class="field">
+                <label for="minFeature">Min Feature / Tol <span class="unit">mm</span></label>
+                <input id="minFeature" type="number" step="0.01" min="0.005" value="0.15" />
+              </div>
+              <div class="field">
+                <label for="pxRule">Rule (px/feature) <span class="unit">px</span></label>
+                <input id="pxRule" type="number" step="1" min="2" max="50" value="10" />
+              </div>
+            </div>
+            <div class="seg-toggle" style="margin-top: 9px;" role="group" aria-label="Sizing mode">
+              <button type="button" class="seg-btn active" id="modeMetrology">Metrology (Tol)</button>
+              <button type="button" class="seg-btn" id="modeDetection">Detection (Feature)</button>
+            </div>
+          </div>
+
+          <!-- Sensor -->
+          <div class="field-group">
+            <div class="group-label">
+              <span>Monochrome Sensor</span>
+              <span id="sensorFormatLabel">2/3"</span>
+            </div>
+            <div class="field" style="margin-bottom: 8px;">
+              <label for="sensorPreset">Sensor Preset</label>
+              <select id="sensorPreset">
+                <option value="1.6mp">1.6 MP · 1/2.9" (1440 × 1080 · 3.45 µm)</option>
+                <option value="5mp" selected>5 MP · 2/3" (2448 × 2048 · 3.45 µm)</option>
+                <option value="12mp">12 MP · 1.1" (4096 × 3000 · 3.45 µm)</option>
+                <option value="20mp">20 MP · 1" (5472 × 3648 · 2.40 µm)</option>
+                <option value="64mp">64 MP · APS-C (9344 × 7000 · 2.80 µm)</option>
+                <option value="custom">Custom Sensor</option>
+              </select>
+            </div>
+            <div class="grid-3">
+              <div class="field">
+                <label for="sensorWpx">Res W <span class="unit">px</span></label>
+                <input id="sensorWpx" type="number" step="1" min="160" value="2448" disabled />
+              </div>
+              <div class="field">
+                <label for="sensorHpx">Res H <span class="unit">px</span></label>
+                <input id="sensorHpx" type="number" step="1" min="120" value="2048" disabled />
+              </div>
+              <div class="field">
+                <label for="pixelPitch">Pitch <span class="unit">µm</span></label>
+                <input id="pixelPitch" type="number" step="0.05" min="0.5" value="3.45" disabled />
+              </div>
+            </div>
+          </div>
+
+          <!-- Lens & Optics -->
+          <div class="field-group">
+            <div class="group-label">
+              <span>Lens, Aperture &amp; Z-Height</span>
+              <span id="wdModeTag">CALC WD</span>
+            </div>
+            <div class="seg-toggle" role="group" aria-label="Working distance calculation mode">
+              <button type="button" class="seg-btn active" id="wdCalcMode">Solve WD from f'</button>
+              <button type="button" class="seg-btn" id="wdManualMode">Specify WD</button>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="focalLength">Focal Length <span class="unit">mm</span></label>
+                <input id="focalLength" type="number" step="1" min="2" max="200" value="25" />
+              </div>
+              <div class="field">
+                <label for="workingDist">Working Dist <span class="unit">mm</span></label>
+                <input id="workingDist" type="number" step="1" min="10" max="5000" value="130" disabled />
+              </div>
+              <div class="field">
+                <label for="fNumber">Aperture (f/#) <span class="unit">stop</span></label>
+                <input id="fNumber" type="number" step="0.2" min="1.4" max="32" value="5.6" />
+              </div>
+              <div class="field">
+                <label for="zVar">Z Variation (±) <span class="unit">mm</span></label>
+                <input id="zVar" type="number" step="0.1" min="0" value="1.5" />
+              </div>
+            </div>
+            <div class="field" style="margin-top: 10px;">
+              <label for="wavelength">Light Wavelength <span class="unit">nm</span></label>
+              <input id="wavelength" type="number" step="5" min="365" max="1100" value="630" />
+              <div class="chip-row" aria-label="Wavelength presets">
+                <button type="button" class="chip-btn" data-wl="470">470 nm Blue</button>
+                <button type="button" class="chip-btn" data-wl="525">525 nm Green</button>
+                <button type="button" class="chip-btn active" data-wl="630">630 nm Red</button>
+                <button type="button" class="chip-btn" data-wl="850">850 nm NIR</button>
+              </div>
+            </div>
+          </div>
+
+          <!-- Motion -->
+          <div class="field-group">
+            <div class="group-label">
+              <span>Motion &amp; Shutter</span>
+              <span id="expUnitTag">µs</span>
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label for="partSpeed">Part Speed <span class="unit">mm/s</span></label>
+                <input id="partSpeed" type="number" step="10" min="0" value="250" />
+              </div>
+              <div class="field">
+                <label for="exposureVal">Exposure <span class="unit" id="expUnitLabel">µs</span></label>
+                <input id="exposureVal" type="number" step="10" min="1" value="120" />
+              </div>
+            </div>
+            <div class="seg-toggle" style="margin-top: 8px; margin-bottom: 0;" role="group" aria-label="Exposure unit">
+              <button type="button" class="seg-btn active" id="unitUs">µs (Strobe)</button>
+              <button type="button" class="seg-btn" id="unitMs">ms (Continuous)</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT: LIVE OUTPUTS -->
+      <div class="outputs-col">
+        <!-- KPI Cards -->
+        <section class="panel" aria-label="Computed optical telemetry">
+          <div class="panel-header">
+            <h2 class="panel-title">02. Calibration Readouts</h2>
+            <span class="badge badge-info" id="overallBadge">CHECKING</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Required FOV</span>
+                <span class="badge badge-info" id="fovBadge">+20%</span>
+              </div>
+              <div class="kpi-val" id="outReqFov">—</div>
+              <div class="kpi-sub" id="outReqFovSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Req. Resolution</span>
+                <span class="badge badge-pass" id="resBadge">5 MP</span>
+              </div>
+              <div class="kpi-val" id="outReqRes">—</div>
+              <div class="kpi-sub" id="outReqResSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Spatial / Nyquist</span>
+                <span class="badge badge-pass" id="nyquistBadge">PASS</span>
+              </div>
+              <div class="kpi-val" id="outSpatial">—</div>
+              <div class="kpi-sub" id="outSpatialSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Mag β' &amp; WD</span>
+                <span class="badge badge-pass" id="magBadge">FAR</span>
+              </div>
+              <div class="kpi-val" id="outMag">—</div>
+              <div class="kpi-sub" id="outMagSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Airy Disk vs Pitch</span>
+                <span class="badge badge-pass" id="airyBadge">SHARP</span>
+              </div>
+              <div class="kpi-val" id="outAiry">—</div>
+              <div class="kpi-sub" id="outAirySub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Z-Var Error (±)</span>
+                <span class="badge badge-warn" id="zBadge">CHECK</span>
+              </div>
+              <div class="kpi-val" id="outZErr">—</div>
+              <div class="kpi-sub" id="outZErrSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Motion Blur</span>
+                <span class="badge badge-pass" id="blurBadge">CRISP</span>
+              </div>
+              <div class="kpi-val" id="outBlur">—</div>
+              <div class="kpi-sub" id="outBlurSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">Close-Up DoF</span>
+                <span class="badge badge-info" id="dofBadge">EST</span>
+              </div>
+              <div class="kpi-val" id="outDof">—</div>
+              <div class="kpi-sub" id="outDofSub">—</div>
+            </div>
+
+            <div class="kpi-card">
+              <div class="kpi-top">
+                <span class="kpi-label">MTF Demand</span>
+                <span class="badge badge-info" id="mtfBadge">lp/mm</span>
+              </div>
+              <div class="kpi-val" id="outMtf">—</div>
+              <div class="kpi-sub" id="outMtfSub">—</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Dynamic Inline SVG Schematic -->
+        <section class="panel" aria-label="Optical schematic">
+          <div class="panel-header">
+            <h2 class="panel-title">03. Live Optical Schematic &amp; Pixel Envelope</h2>
+            <span class="panel-tag" id="schematicMeta">—</span>
+          </div>
+          <div class="schematic-wrap">
+            <svg id="opticalSvg" viewBox="0 0 820 260" role="img" aria-label="Dynamic optical schematic showing sensor, lens, working distance, FOV cone, Z-variation envelope, Airy disk vs pixel pitch, and motion blur smear."></svg>
+          </div>
+        </section>
+
+        <!-- Shop-Floor Verdict -->
+        <section class="verdict-card" aria-label="Shop-floor verdict">
+          <div class="panel-header" style="margin-bottom: 6px;">
+            <h2 class="panel-title" style="color: var(--cyan);">04. Shop-Floor Verdict</h2>
+            <span class="panel-tag">FIRST-PRINCIPLES CHECKLIST</span>
+          </div>
+          <ul class="verdict-list" id="verdictList"></ul>
+        </section>
+
+        <!-- Compact Reference Formulas -->
+        <section class="panel" aria-label="Reference equations">
+          <div class="panel-header">
+            <h2 class="panel-title">05. Equations Used</h2>
+            <span class="panel-tag">NO BLACK BOXES</span>
+          </div>
+          <div class="formula-grid">
+            <div class="formula-box">
+              <strong>FOV &amp; Resolution</strong>
+              <code>FOV = (Part + 2·Tol) · (1 + Margin)</code><br />
+              <code>N_min = ceil((FOV / Feature) · K)</code> (default K = 10 px)
+            </div>
+            <div class="formula-box">
+              <strong>Thin-Lens vs. Similar Triangles</strong>
+              <code>WD_exact = f' · (1 + 1/β')</code> vs <code>WD_approx = f' / β'</code><br />
+              When <code>β' &gt; 0.25</code>, always use exact thin-lens WD.
+            </div>
+            <div class="formula-box">
+              <strong>Diffraction &amp; Close-Up DoF</strong>
+              <code>EF = f/# · (β' + 1)</code> · <code>d_Airy = 2.44 · λ · EF</code><br />
+              <code>DoF = 2 · (2·pitch) · EF / β'²</code>
+            </div>
+            <div class="formula-box">
+              <strong>Z-Perspective Error &amp; Motion Blur</strong>
+              <code>ΔY_edge ≈ ΔZ · (FOV/2) / WD</code> (entocentric)<br />
+              <code>Blur = Speed · Exposure</code> (global shutter recommended)
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <footer class="site-footer">
+    <span>© Paras Syed Ali · Machine Vision · AI · Automation</span>
+    <span><a href="/">parassyedali.com</a> · <a href="/tools/lighting-advisor.html">Lighting Advisor</a></span>
+  </footer>
+
+  <script>
+    (function () {
+      'use strict';
+
+      var SENSORS = {
+        '1.6mp': { wPx: 1440, hPx: 1080, pitch: 3.45, format: '1/2.9"' },
+        '5mp':   { wPx: 2448, hPx: 2048, pitch: 3.45, format: '2/3"' },
+        '12mp':  { wPx: 4096, hPx: 3000, pitch: 3.45, format: '1.1"' },
+        '20mp':  { wPx: 5472, hPx: 3648, pitch: 2.40, format: '1"' },
+        '64mp':  { wPx: 9344, hPx: 7000, pitch: 2.80, format: 'APS-C' }
+      };
+
+      var PRESETS = {
+        fastener: {
+          partW: 25, partH: 18, posTol: 2.5, fovMargin: 20, minFeature: 0.15, pxRule: 10,
+          mode: 'metrology', sensor: '5mp', focalLength: 25, wdMode: 'calc', workingDist: 130,
+          fNumber: 5.6, zVar: 1.5, wavelength: 630, partSpeed: 250, exposureVal: 120, expUnit: 'us'
+        },
+        scratch: {
+          partW: 60, partH: 45, posTol: 3, fovMargin: 20, minFeature: 0.25, pxRule: 10,
+          mode: 'detection', sensor: '5mp', focalLength: 16, wdMode: 'calc', workingDist: 195,
+          fNumber: 4.0, zVar: 1.0, wavelength: 470, partSpeed: 0, exposureVal: 500, expUnit: 'us'
+        },
+        conveyor: {
+          partW: 120, partH: 90, posTol: 8, fovMargin: 20, minFeature: 0.8, pxRule: 10,
+          mode: 'detection', sensor: '5mp', focalLength: 16, wdMode: 'calc', workingDist: 350,
+          fNumber: 5.6, zVar: 5.0, wavelength: 630, partSpeed: 1200, exposureVal: 80, expUnit: 'us'
+        },
+        macro: {
+          partW: 14, partH: 11, posTol: 1.0, fovMargin: 20, minFeature: 0.05, pxRule: 10,
+          mode: 'metrology', sensor: '12mp', focalLength: 50, wdMode: 'calc', workingDist: 125,
+          fNumber: 8.0, zVar: 0.6, wavelength: 525, partSpeed: 80, exposureVal: 100, expUnit: 'us'
+        }
+      };
+
+      var state = {
+        mode: 'metrology',
+        wdMode: 'calc',
+        expUnit: 'us'
+      };
+
+      function el(id) {
+        return document.getElementById(id);
+      }
+
+      function num(id, fallback) {
+        var v = parseFloat(el(id).value);
+        return (isFinite(v) && !isNaN(v)) ? v : fallback;
+      }
+
+      function fmt(val, digits) {
+        if (!isFinite(val) || isNaN(val)) return '—';
+        return val.toFixed(digits);
+      }
+
+      function setBadge(id, text, cls) {
+        var node = el(id);
+        node.textContent = text;
+        node.className = 'badge ' + cls;
+      }
+
+      function escapeXml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function syncSensorFields() {
+        var key = el('sensorPreset').value;
+        var isCustom = key === 'custom';
+        el('sensorWpx').disabled = !isCustom;
+        el('sensorHpx').disabled = !isCustom;
+        el('pixelPitch').disabled = !isCustom;
+        if (!isCustom && SENSORS[key]) {
+          el('sensorWpx').value = SENSORS[key].wPx;
+          el('sensorHpx').value = SENSORS[key].hPx;
+          el('pixelPitch').value = SENSORS[key].pitch;
+          el('sensorFormatLabel').textContent = SENSORS[key].format;
+        } else {
+          el('sensorFormatLabel').textContent = 'Custom';
+        }
+      }
+
+      function syncWdMode() {
+        var calc = state.wdMode === 'calc';
+        el('wdCalcMode').classList.toggle('active', calc);
+        el('wdManualMode').classList.toggle('active', !calc);
+        el('workingDist').disabled = calc;
+        el('wdModeTag').textContent = calc ? 'CALC WD' : 'FIXED WD';
+      }
+
+      function syncExpUnit(newUnit) {
+        if (newUnit === state.expUnit) return;
+        var currentVal = num('exposureVal', 100);
+        if (newUnit === 'ms') {
+          el('exposureVal').value = Math.max(0.001, +(currentVal / 1000).toFixed(4));
+          el('exposureVal').step = '0.05';
+        } else {
+          el('exposureVal').value = Math.max(1, Math.round(currentVal * 1000));
+          el('exposureVal').step = '10';
+        }
+        state.expUnit = newUnit;
+        el('unitUs').classList.toggle('active', newUnit === 'us');
+        el('unitMs').classList.toggle('active', newUnit === 'ms');
+        el('expUnitTag').textContent = newUnit === 'us' ? 'µs' : 'ms';
+        el('expUnitLabel').textContent = newUnit === 'us' ? 'µs' : 'ms';
+      }
+
+      function applyPreset(name) {
+        var p = PRESETS[name];
+        if (!p) return;
+        el('partW').value = p.partW;
+        el('partH').value = p.partH;
+        el('posTol').value = p.posTol;
+        el('fovMargin').value = p.fovMargin;
+        el('minFeature').value = p.minFeature;
+        el('pxRule').value = p.pxRule;
+        state.mode = p.mode;
+        el('modeMetrology').classList.toggle('active', p.mode === 'metrology');
+        el('modeDetection').classList.toggle('active', p.mode === 'detection');
+        el('sensorPreset').value = p.sensor;
+        syncSensorFields();
+        el('focalLength').value = p.focalLength;
+        state.wdMode = p.wdMode;
+        syncWdMode();
+        el('workingDist').value = p.workingDist;
+        el('fNumber').value = p.fNumber;
+        el('zVar').value = p.zVar;
+        el('wavelength').value = p.wavelength;
+        updateWlChips(p.wavelength);
+        el('partSpeed').value = p.partSpeed;
+        state.expUnit = p.expUnit;
+        el('unitUs').classList.toggle('active', p.expUnit === 'us');
+        el('unitMs').classList.toggle('active', p.expUnit === 'ms');
+        el('expUnitTag').textContent = p.expUnit === 'us' ? 'µs' : 'ms';
+        el('expUnitLabel').textContent = p.expUnit === 'us' ? 'µs' : 'ms';
+        el('exposureVal').value = p.exposureVal;
+
+        var buttons = document.querySelectorAll('.preset-btn');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].classList.toggle('active', buttons[i].getAttribute('data-preset') === name);
+        }
+        recalc();
+      }
+
+      function updateWlChips(wl) {
+        var chips = document.querySelectorAll('.chip-btn');
+        for (var i = 0; i < chips.length; i++) {
+          chips[i].classList.toggle('active', Number(chips[i].getAttribute('data-wl')) === Number(wl));
+        }
+      }
+
+      function renderSchematic(data) {
+        var svg = el('opticalSvg');
+        var wlColor = data.wavelength <= 490 ? '#60A5FA'
+          : data.wavelength <= 565 ? '#34D399'
+          : data.wavelength <= 700 ? '#F87171'
+          : '#A78BFA';
+
+        // Left section (0..540): Side-view Optical Ray & Z-Envelope Schematic
+        var sensorX = 56;
+        var lensX = 165;
+        var cy = 128;
+        var objX = 430;
+        var sensorHalfH = 26;
+        var objHalfH = 68;
+        var zOffset = Math.min(48, Math.max(8, (data.zVar / Math.max(data.wdExact, 20)) * 520));
+        var zNearX = objX - zOffset;
+        var zFarX = objX + zOffset;
+        var nearHalfH = objHalfH * ((zNearX - lensX) / (objX - lensX));
+        var farHalfH = objHalfH * ((zFarX - lensX) / (objX - lensX));
+
+        // Right section (555..804): Pixel Pitch vs Airy Disk & Motion Blur Inset
+        var boxX = 562;
+        var boxY = 26;
+        var boxW = 242;
+        var boxH = 208;
+        var gridCx = boxX + 121;
+        var gridCy = boxY + 94;
+        var pxDraw = 28; // visual px size inside inset
+        var airyRatio = data.airyUm / Math.max(data.pitchUm, 0.1);
+        var airyR = Math.min(48, Math.max(4, (airyRatio * pxDraw) / 2));
+        var blurPxClamped = Math.min(3.5, Math.max(0, data.blurPx));
+        var blurW = blurPxClamped * pxDraw;
+
+        var parts = [];
+        parts.push('<defs>');
+        parts.push('<linearGradient id="coneGrad" x1="0" y1="0" x2="1" y2="0">');
+        parts.push('<stop offset="0%" stop-color="' + wlColor + '" stop-opacity="0.22"/>');
+        parts.push('<stop offset="100%" stop-color="#22D3EE" stop-opacity="0.06"/>');
+        parts.push('</linearGradient>');
+        parts.push('</defs>');
+
+        // Optical axis
+        parts.push('<line x1="28" y1="' + cy + '" x2="520" y2="' + cy + '" stroke="#334155" stroke-width="1" stroke-dasharray="5 4"/>');
+
+        // Ray cone (lens -> far plane)
+        parts.push('<polygon points="' + lensX + ',' + cy + ' ' + zFarX + ',' + (cy - farHalfH) + ' ' + zFarX + ',' + (cy + farHalfH) + '" fill="url(#coneGrad)" stroke="rgba(34,211,238,0.28)" stroke-width="1"/>');
+
+        // Back cone (sensor -> lens)
+        parts.push('<polygon points="' + sensorX + ',' + (cy - sensorHalfH) + ' ' + lensX + ',' + cy + ' ' + sensorX + ',' + (cy + sensorHalfH) + '" fill="rgba(34,211,238,0.08)" stroke="rgba(34,211,238,0.4)" stroke-width="1"/>');
+
+        // Z-variation envelope (amber)
+        if (data.zVar > 0) {
+          parts.push('<rect x="' + zNearX.toFixed(1) + '" y="' + (cy - farHalfH - 4).toFixed(1) + '" width="' + (zFarX - zNearX).toFixed(1) + '" height="' + (2 * (farHalfH + 4)).toFixed(1) + '" fill="rgba(245,158,11,0.07)" stroke="rgba(245,158,11,0.5)" stroke-dasharray="4 3" stroke-width="1"/>');
+          parts.push('<line x1="' + zNearX.toFixed(1) + '" y1="' + (cy - nearHalfH).toFixed(1) + '" x2="' + zNearX.toFixed(1) + '" y2="' + (cy + nearHalfH).toFixed(1) + '" stroke="#F59E0B" stroke-width="1.2" opacity="0.75"/>');
+          parts.push('<line x1="' + zFarX.toFixed(1) + '" y1="' + (cy - farHalfH).toFixed(1) + '" x2="' + zFarX.toFixed(1) + '" y2="' + (cy + farHalfH).toFixed(1) + '" stroke="#F59E0B" stroke-width="1.2" opacity="0.75"/>');
+        }
+
+        // Sensor plane
+        parts.push('<rect x="' + (sensorX - 6) + '" y="' + (cy - sensorHalfH - 8) + '" width="8" height="' + (2 * (sensorHalfH + 8)) + '" rx="2" fill="#0F141D" stroke="#22D3EE" stroke-width="1.6"/>');
+        parts.push('<text x="' + sensorX + '" y="' + (cy - sensorHalfH - 18) + '" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">SENSOR</text>');
+        parts.push('<text x="' + sensorX + '" y="' + (cy + sensorHalfH + 24) + '" text-anchor="middle" fill="#22D3EE" font-family="JetBrains Mono, monospace" font-size="10">' + escapeXml(fmt(data.sensorWmm, 1) + '×' + fmt(data.sensorHmm, 1) + 'mm') + '</text>');
+
+        // Lens element
+        parts.push('<ellipse cx="' + lensX + '" cy="' + cy + '" rx="8" ry="38" fill="rgba(34,211,238,0.14)" stroke="#22D3EE" stroke-width="1.8"/>');
+        parts.push('<text x="' + lensX + '" y="' + (cy - 48) + '" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">f=' + escapeXml(fmt(data.f, 0)) + 'mm · f/' + escapeXml(fmt(data.fNum, 1)) + '</text>');
+        parts.push('<text x="' + lensX + '" y="' + (cy + 56) + '" text-anchor="middle" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">β\'=' + escapeXml(fmt(data.beta, 3)) + '×</text>');
+
+        // Nominal focal plane / part
+        parts.push('<line x1="' + objX + '" y1="' + (cy - objHalfH) + '" x2="' + objX + '" y2="' + (cy + objHalfH) + '" stroke="#10B981" stroke-width="2.5"/>');
+        parts.push('<circle cx="' + objX + '" cy="' + (cy - objHalfH) + '" r="3" fill="#10B981"/>');
+        parts.push('<circle cx="' + objX + '" cy="' + (cy + objHalfH) + '" r="3" fill="#10B981"/>');
+        parts.push('<text x="' + objX + '" y="' + (cy - farHalfH - 14) + '" text-anchor="middle" fill="#10B981" font-family="JetBrains Mono, monospace" font-size="10.5" font-weight="600">FOV ' + escapeXml(fmt(data.fovActualX, 1) + '×' + fmt(data.fovActualY, 1)) + ' mm</text>');
+        parts.push('<text x="' + objX + '" y="' + (cy + farHalfH + 22) + '" text-anchor="middle" fill="#F59E0B" font-family="JetBrains Mono, monospace" font-size="10">±Z: ' + escapeXml(fmt(data.zVar, 1)) + ' mm</text>');
+
+        // WD Dimension arrow
+        var dimY = 236;
+        parts.push('<line x1="' + lensX + '" y1="' + dimY + '" x2="' + objX + '" y2="' + dimY + '" stroke="#64748B" stroke-width="1"/>');
+        parts.push('<line x1="' + lensX + '" y1="' + (dimY - 5) + '" x2="' + lensX + '" y2="' + (dimY + 5) + '" stroke="#22D3EE" stroke-width="1.2"/>');
+        parts.push('<line x1="' + objX + '" y1="' + (dimY - 5) + '" x2="' + objX + '" y2="' + (dimY + 5) + '" stroke="#10B981" stroke-width="1.2"/>');
+        parts.push('<rect x="' + ((lensX + objX) / 2 - 58) + '" y="' + (dimY - 10) + '" width="116" height="19" rx="4" fill="#0F141D" stroke="#1E293B"/>');
+        parts.push('<text x="' + ((lensX + objX) / 2) + '" y="' + (dimY + 3) + '" text-anchor="middle" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="10">WD ' + escapeXml(fmt(data.wdExact, 1)) + ' mm</text>');
+
+        // Wavelength label
+        parts.push('<rect x="18" y="16" width="116" height="22" rx="4" fill="#0F141D" stroke="' + wlColor + '" stroke-opacity="0.6"/>');
+        parts.push('<circle cx="30" cy="27" r="4" fill="' + wlColor + '"/>');
+        parts.push('<text x="41" y="30.5" fill="#E2E8F0" font-family="JetBrains Mono, monospace" font-size="10">λ = ' + escapeXml(fmt(data.wavelength, 0)) + ' nm</text>');
+
+        // Right Inset Panel: Sensor Pixel Grid + Airy Disk + Motion Blur Smear
+        parts.push('<rect x="' + boxX + '" y="' + boxY + '" width="' + boxW + '" height="' + boxH + '" rx="8" fill="#0F141D" stroke="#1E293B"/>');
+        parts.push('<text x="' + (boxX + 12) + '" y="' + (boxY + 20) + '" fill="#22D3EE" font-family="JetBrains Mono, monospace" font-size="10" font-weight="600">PIXEL PLANE (SCALE)</text>');
+
+        // 5x3 pixel grid centered
+        var startGx = gridCx - (2.5 * pxDraw);
+        var startGy = gridCy - (1.5 * pxDraw);
+        for (var r = 0; r < 3; r++) {
+          for (var c = 0; c < 5; c++) {
+            parts.push('<rect x="' + (startGx + c * pxDraw) + '" y="' + (startGy + r * pxDraw) + '" width="' + pxDraw + '" height="' + pxDraw + '" fill="#090D14" stroke="#1E293B" stroke-width="1"/>');
+          }
+        }
+
+        // Motion blur smear bar (cyan/amber/red)
+        var blurColor = data.blurPx <= 0.5 ? '#10B981' : (data.blurPx <= 1.0 ? '#F59E0B' : '#EF4444');
+        if (data.blurPx > 0.02) {
+          var smearX = gridCx - blurW / 2;
+          parts.push('<rect x="' + smearX.toFixed(1) + '" y="' + (gridCy - 5) + '" width="' + Math.max(4, blurW).toFixed(1) + '" height="10" rx="5" fill="' + blurColor + '" fill-opacity="0.45" stroke="' + blurColor + '" stroke-width="1.2"/>');
+        }
+
+        // Airy disk circle
+        var airyColor = airyRatio <= 1.0 ? '#10B981' : (airyRatio <= 2.0 ? '#F59E0B' : '#EF4444');
+        parts.push('<circle cx="' + gridCx + '" cy="' + gridCy + '" r="' + airyR.toFixed(1) + '" fill="' + airyColor + '" fill-opacity="0.18" stroke="' + airyColor + '" stroke-width="1.6"/>');
+        parts.push('<circle cx="' + gridCx + '" cy="' + gridCy + '" r="2" fill="' + airyColor + '"/>');
+
+        // Inset legend
+        parts.push('<text x="' + (boxX + 12) + '" y="' + (boxY + 162) + '" fill="#94A3B8" font-family="JetBrains Mono, monospace" font-size="10">Pitch: ' + escapeXml(fmt(data.pitchUm, 2)) + ' µm</text>');
+        parts.push('<text x="' + (boxX + 12) + '" y="' + (boxY + 179) + '" fill="' + airyColor + '" font-family="JetBrains Mono, monospace" font-size="10">Airy: ' + escapeXml(fmt(data.airyUm, 2)) + ' µm (' + escapeXml(fmt(airyRatio, 2)) + ' px)</text>');
+        parts.push('<text x="' + (boxX + 12) + '" y="' + (boxY + 196) + '" fill="' + blurColor + '" font-family="JetBrains Mono, monospace" font-size="10">Smear: ' + escapeXml(fmt(data.blurPx, 2)) + ' px' + (data.blurPx > 3.5 ? ' (capped)' : '') + '</text>');
+
+        svg.innerHTML = parts.join('');
+        el('schematicMeta').textContent = (data.beta > 0.25 ? 'THIN-LENS EXACT' : 'SIMILAR TRIANGLES OK') + ' · ' + fmt(data.resUmPx, 1) + ' µm/px';
+      }
+
+      function recalc() {
+        var partW = Math.max(0.1, num('partW', 25));
+        var partH = Math.max(0.1, num('partH', 18));
+        var posTol = Math.max(0, num('posTol', 2.5));
+        var marginPct = Math.max(0, num('fovMargin', 20));
+        var minFeature = Math.max(0.001, num('minFeature', 0.15));
+        var pxRule = Math.max(1, num('pxRule', 10));
+
+        var wPx = Math.max(100, Math.round(num('sensorWpx', 2448)));
+        var hPx = Math.max(100, Math.round(num('sensorHpx', 2048)));
+        var pitchUm = Math.max(0.5, num('pixelPitch', 3.45));
+
+        var f = Math.max(1, num('focalLength', 25));
+        var fNum = Math.max(1.0, num('fNumber', 5.6));
+        var zVar = Math.max(0, num('zVar', 1.5));
+        var wavelength = Math.max(200, Math.min(2000, num('wavelength', 630)));
+        var speedMmS = Math.max(0, num('partSpeed', 250));
+        var expInput = Math.max(0.0001, num('exposureVal', 120));
+        var expUs = state.expUnit === 'ms' ? expInput * 1000 : expInput;
+
+        // 1. Required FOV
+        var baseFovX = partW + 2 * posTol;
+        var baseFovY = partH + 2 * posTol;
+        var reqFovX = baseFovX * (1 + marginPct / 100);
+        var reqFovY = baseFovY * (1 + marginPct / 100);
+
+        // 2. Required resolution (1D minimum feature/tolerance rule)
+        var reqPxX = Math.ceil((reqFovX / minFeature) * pxRule);
+        var reqPxY = Math.ceil((reqFovY / minFeature) * pxRule);
+        var reqMP = (reqPxX * reqPxY) / 1e6;
+
+        // 3. Sensor physical dimensions (mm)
+        var sensorWmm = (wPx * pitchUm) / 1000;
+        var sensorHmm = (hPx * pitchUm) / 1000;
+
+        // 4. Magnification & WD
+        var betaReq = Math.min(sensorWmm / reqFovX, sensorHmm / reqFovY);
+        var wdExact = 0;
+        var wdApprox = 0;
+        var beta = betaReq;
+        var fovActualX = reqFovX;
+        var fovActualY = reqFovY;
+
+        if (state.wdMode === 'calc') {
+          beta = Math.max(0.001, betaReq);
+          wdExact = f * (1 + 1 / beta);
+          wdApprox = f / beta;
+          fovActualX = sensorWmm / beta;
+          fovActualY = sensorHmm / beta;
+          el('workingDist').value = wdExact.toFixed(1);
+        } else {
+          wdExact = Math.max(f + 1, num('workingDist', 130));
+          beta = f / Math.max(1, wdExact - f);
+          wdApprox = f / beta;
+          fovActualX = sensorWmm / beta;
+          fovActualY = sensorHmm / beta;
+        }
+
+        var wdDiffPct = wdApprox > 0 ? ((wdExact - wdApprox) / wdExact) * 100 : 0;
+
+        // 5. Spatial resolution & Nyquist
+        var pxMm = fovActualX / wPx;
+        var resUmPx = pxMm * 1000;
+        var actualPxPerFeature = minFeature / pxMm;
+        var nyquistSensorLpMm = 1000 / (2 * pitchUm);
+        var objLpMm = 1 / (2 * minFeature);
+        var imgLpMm = objLpMm / beta;
+
+        // 6. Airy disk & effective f/#
+        var effF = fNum * (beta + 1);
+        var airyUm = 2.44 * (wavelength / 1000) * effF; // µm
+        var airyPx = airyUm / pitchUm;
+
+        // 7. Close-up DoF using C = 2 * pixel pitch
+        var cocMm = 2 * (pitchUm / 1000);
+        var dofMm = (2 * cocMm * effF) / Math.max(1e-7, beta * beta);
+
+        // 8. Z-variation perspective error at edge of part/FOV
+        var halfFovMax = Math.max(fovActualX, fovActualY) / 2;
+        var zErrMm = zVar > 0 ? (zVar * halfFovMax) / Math.max(1, wdApprox) : 0;
+        var zErrPx = zErrMm / pxMm;
+
+        // 9. Motion blur
+        var blurMm = speedMmS * (expUs / 1e6);
+        var blurPx = blurMm / pxMm;
+        var maxExp05Us = speedMmS > 0 ? ((0.5 * pxMm) / speedMmS) * 1e6 : Infinity;
+        var maxExp10Us = speedMmS > 0 ? ((1.0 * pxMm) / speedMmS) * 1e6 : Infinity;
+
+        // Fit check
+        var sensorFitsFov = (fovActualX + 0.01 >= reqFovX) && (fovActualY + 0.01 >= reqFovY);
+
+        // Update KPI Cards
+        el('outReqFov').textContent = fmt(reqFovX, 1) + ' × ' + fmt(reqFovY, 1) + ' mm';
+        el('outReqFovSub').textContent = 'Actual: ' + fmt(fovActualX, 1) + ' × ' + fmt(fovActualY, 1) + ' mm · stays off distorted edges';
+        setBadge('fovBadge', sensorFitsFov ? ('+' + fmt(marginPct, 0) + '% FIT') : 'TOO TIGHT', sensorFitsFov ? 'badge-info' : 'badge-risk');
+
+        el('outReqRes').textContent = reqPxX + ' × ' + reqPxY + ' px';
+        el('outReqResSub').textContent = fmt(reqMP, 2) + ' MP needed · ' + (reqMP > 5.2 ? 'past 5 MP cost knee' : 'sweet-spot ≤5 MP tier');
+        if (wPx >= reqPxX && hPx >= reqPxY) {
+          setBadge('resBadge', 'OK · ' + fmt((wPx * hPx) / 1e6, 1) + ' MP', 'badge-pass');
+        } else if (reqMP > 5.2) {
+          setBadge('resBadge', 'UPGRADE >5MP', 'badge-warn');
+        } else {
+          setBadge('resBadge', 'UNDERSIZED', 'badge-risk');
+        }
+
+        el('outSpatial').textContent = fmt(resUmPx, 1) + ' µm/px';
+        el('outSpatialSub').textContent = fmt(actualPxPerFeature, 1) + ' px/feature · Sensor Nyquist ' + fmt(nyquistSensorLpMm, 0) + ' lp/mm';
+        if (actualPxPerFeature >= pxRule) {
+          setBadge('nyquistBadge', '≥' + pxRule + ' PX PASS', 'badge-pass');
+        } else if (actualPxPerFeature >= pxRule * 0.7) {
+          setBadge('nyquistBadge', 'MARGINAL', 'badge-warn');
+        } else {
+          setBadge('nyquistBadge', 'LOW RES', 'badge-risk');
+        }
+
+        el('outMag').textContent = fmt(beta, 3) + '× · ' + fmt(wdExact, 1) + ' mm';
+        el('outMagSub').textContent = 'Approx WD: ' + fmt(wdApprox, 1) + ' mm (Δ ' + fmt(wdDiffPct, 1) + '% / +' + fmt(f, 0) + ' mm)';
+        if (beta > 0.25) {
+          setBadge('magBadge', "β'>0.25 EXACT", 'badge-warn');
+        } else {
+          setBadge('magBadge', 'FAR FIELD', 'badge-pass');
+        }
+
+        el('outAiry').textContent = fmt(airyUm, 2) + ' µm';
+        el('outAirySub').textContent = fmt(airyPx, 2) + ' px vs ' + fmt(pitchUm, 2) + ' µm pitch · eff f/' + fmt(effF, 1);
+        if (airyPx <= 1.15) {
+          setBadge('airyBadge', 'SENSOR-LIMITED', 'badge-pass');
+        } else if (airyPx <= 2.0) {
+          setBadge('airyBadge', 'SOFTENING', 'badge-warn');
+        } else {
+          setBadge('airyBadge', 'DIFFRACTION!', 'badge-risk');
+        }
+
+        el('outZErr').textContent = '±' + fmt(zErrMm, 3) + ' mm';
+        el('outZErrSub').textContent = '±' + fmt(zErrPx, 1) + ' px at FOV edge · entocentric lens';
+        if (zVar === 0 || zErrMm <= minFeature * 0.25) {
+          setBadge('zBadge', 'LOW', 'badge-pass');
+        } else if (zErrMm <= minFeature) {
+          setBadge('zBadge', 'MODERATE', 'badge-warn');
+        } else {
+          setBadge('zBadge', 'TELECENTRIC', 'badge-risk');
+        }
+
+        el('outBlur').textContent = fmt(blurPx, 2) + ' px';
+        var maxBlurLine = speedMmS > 0
+          ? ('≤0.5 px: ' + fmt(maxExp05Us, 0) + ' µs · ≤1 px: ' + fmt(maxExp10Us, 0) + ' µs')
+          : 'Static part (no motion smear)';
+        el('outBlurSub').textContent = fmt(blurMm * 1000, 1) + ' µm smear · ' + maxBlurLine;
+        if (blurPx <= 0.5) {
+          setBadge('blurBadge', 'CRISP', 'badge-pass');
+        } else if (blurPx <= 1.0) {
+          setBadge('blurBadge', 'ACCEPTABLE', 'badge-warn');
+        } else {
+          setBadge('blurBadge', 'SMEARED', 'badge-risk');
+        }
+
+        el('outDof').textContent = fmt(dofMm, 2) + ' mm';
+        el('outDofSub').textContent = (dofMm >= zVar * 2 ? 'Covers ±' : 'Tighter than ±') + fmt(zVar, 1) + ' mm Z span (C=2p)';
+        setBadge('dofBadge', dofMm >= zVar * 2 ? 'COVERS Z' : 'STOP DOWN?', dofMm >= zVar * 2 ? 'badge-pass' : 'badge-warn');
+
+        el('outMtf').textContent = fmt(imgLpMm, 1) + ' lp/mm';
+        el('outMtfSub').textContent = 'Object ' + fmt(objLpMm, 1) + ' lp/mm · target lens MTF > 50%';
+        setBadge('mtfBadge', imgLpMm > nyquistSensorLpMm ? 'OVER NYQUIST' : 'IN BAND', imgLpMm > nyquistSensorLpMm ? 'badge-warn' : 'badge-info');
+
+        // Shop-Floor Verdict
+        var verdicts = [];
+        var riskCount = 0;
+        var warnCount = 0;
+
+        if (!sensorFitsFov) {
+          riskCount++;
+          verdicts.push({ color: '#EF4444', text: 'Your current WD/lens crops the required FOV (including ±' + fmt(posTol, 1) + ' mm tolerance and ' + fmt(marginPct, 0) + '% margin). Move back or choose a shorter focal length.' });
+        }
+        if (actualPxPerFeature < pxRule) {
+          (actualPxPerFeature < pxRule * 0.7 ? riskCount++ : warnCount++);
+          verdicts.push({ color: actualPxPerFeature < pxRule * 0.7 ? '#EF4444' : '#F59E0B', text: 'Only ' + fmt(actualPxPerFeature, 1) + ' px land on your ' + fmt(minFeature, 2) + ' mm feature/tolerance (target ≥' + pxRule + ' px). ' + (reqMP > 5.2 ? 'Above 5 MP, cost per pixel spikes—consider a multi-camera layout or tighter FOV before jumping straight to 20–64 MP.' : 'Step up sensor resolution or tighten the FOV.') });
+        } else {
+          verdicts.push({ color: '#10B981', text: 'Resolution passes the ' + pxRule + '-pixel rule (' + fmt(actualPxPerFeature, 1) + ' px on feature). Verify your lens MTF curve stays above 50% at ' + fmt(imgLpMm, 1) + ' lp/mm.' });
+        }
+        if (beta > 0.25) {
+          warnCount++;
+          verdicts.push({ color: '#F59E0B', text: 'Magnification β\' is ' + fmt(beta, 3) + '× (>0.25). Similar-triangles math drifts by ' + fmt(wdDiffPct, 1) + '%—size mounting brackets from exact thin-lens WD (' + fmt(wdExact, 1) + ' mm) and avoid extension spacers.' });
+        }
+        if (airyPx > 1.25) {
+          (airyPx > 2.0 ? riskCount++ : warnCount++);
+          verdicts.push({ color: airyPx > 2.0 ? '#EF4444' : '#F59E0B', text: 'Diffraction alert: Airy disk (' + fmt(airyUm, 2) + ' µm) exceeds pixel pitch (' + fmt(pitchUm, 2) + ' µm). Stopping down further won\'t sharpen details—open f/#, switch toward 470 nm blue light, or pick larger pixels.' });
+        }
+        if (zErrMm > minFeature * 0.25 && state.mode === 'metrology') {
+          (zErrMm > minFeature ? riskCount++ : warnCount++);
+          verdicts.push({ color: zErrMm > minFeature ? '#EF4444' : '#F59E0B', text: '±' + fmt(zVar, 1) + ' mm Z-variation shifts edge measurements by ±' + fmt(zErrMm, 3) + ' mm (±' + fmt(zErrPx, 1) + ' px). Use a longer focal length, tighter Z fixturing, or a telecentric lens.' });
+        }
+        if (blurPx > 0.5) {
+          (blurPx > 1.0 ? riskCount++ : warnCount++);
+          verdicts.push({ color: blurPx > 1.0 ? '#EF4444' : '#F59E0B', text: 'Motion blur is ' + fmt(blurPx, 2) + ' px. Over-flash with a constant-current LED strobe and cut exposure to ≤' + fmt(maxExp05Us, 0) + ' µs for <0.5 px smear (and confirm global shutter).' });
+        } else if (speedMmS > 0) {
+          verdicts.push({ color: '#10B981', text: 'Motion blur (' + fmt(blurPx, 2) + ' px) stays under 0.5 px. Keep exposure strobed and confirm an ambient-only frame reads nearly pitch black.' });
+        }
+        if (dofMm < zVar * 2) {
+          warnCount++;
+          verdicts.push({ color: '#F59E0B', text: 'Estimated DoF (' + fmt(dofMm, 2) + ' mm) is tighter than total Z travel (' + fmt(zVar * 2, 1) + ' mm). Balance higher f/# against diffraction and lighting brightness.' });
+        }
+
+        var verdictHtml = '';
+        for (var i = 0; i < verdicts.length; i++) {
+          verdictHtml += '<li class="verdict-item"><span class="verdict-dot" style="background:' + verdicts[i].color + '"></span><span>' + escapeXml(verdicts[i].text) + '</span></li>';
+        }
+        el('verdictList').innerHTML = verdictHtml;
+
+        if (riskCount > 0) {
+          setBadge('overallBadge', riskCount + ' RISK' + (riskCount > 1 ? 'S' : ''), 'badge-risk');
+        } else if (warnCount > 0) {
+          setBadge('overallBadge', warnCount + ' CHECK' + (warnCount > 1 ? 'S' : ''), 'badge-warn');
+        } else {
+          setBadge('overallBadge', 'ALL PASS', 'badge-pass');
+        }
+
+        renderSchematic({
+          sensorWmm: sensorWmm,
+          sensorHmm: sensorHmm,
+          fovActualX: fovActualX,
+          fovActualY: fovActualY,
+          f: f,
+          fNum: fNum,
+          beta: beta,
+          wdExact: wdExact,
+          zVar: zVar,
+          wavelength: wavelength,
+          pitchUm: pitchUm,
+          airyUm: airyUm,
+          blurPx: blurPx,
+          resUmPx: resUmPx
+        });
+      }
+
+      // Bind listeners
+      var inputIds = ['partW', 'partH', 'posTol', 'fovMargin', 'minFeature', 'pxRule', 'sensorWpx', 'sensorHpx', 'pixelPitch', 'focalLength', 'workingDist', 'fNumber', 'zVar', 'wavelength', 'partSpeed', 'exposureVal'];
+      for (var i = 0; i < inputIds.length; i++) {
+        el(inputIds[i]).addEventListener('input', function (e) {
+          if (e.target.id === 'wavelength') updateWlChips(e.target.value);
+          recalc();
+        });
+      }
+
+      el('sensorPreset').addEventListener('change', function () {
+        syncSensorFields();
+        recalc();
+      });
+
+      el('modeMetrology').addEventListener('click', function () {
+        state.mode = 'metrology';
+        el('modeMetrology').classList.add('active');
+        el('modeDetection').classList.remove('active');
+        recalc();
+      });
+
+      el('modeDetection').addEventListener('click', function () {
+        state.mode = 'detection';
+        el('modeDetection').classList.add('active');
+        el('modeMetrology').classList.remove('active');
+        recalc();
+      });
+
+      el('wdCalcMode').addEventListener('click', function () {
+        state.wdMode = 'calc';
+        syncWdMode();
+        recalc();
+      });
+
+      el('wdManualMode').addEventListener('click', function () {
+        state.wdMode = 'manual';
+        syncWdMode();
+        recalc();
+      });
+
+      el('unitUs').addEventListener('click', function () {
+        syncExpUnit('us');
+        recalc();
+      });
+
+      el('unitMs').addEventListener('click', function () {
+        syncExpUnit('ms');
+        recalc();
+      });
+
+      var presetBtns = document.querySelectorAll('.preset-btn');
+      for (var j = 0; j < presetBtns.length; j++) {
+        presetBtns[j].addEventListener('click', function () {
+          applyPreset(this.getAttribute('data-preset'));
+        });
+      }
+
+      var wlChips = document.querySelectorAll('.chip-btn');
+      for (var k = 0; k < wlChips.length; k++) {
+        wlChips[k].addEventListener('click', function () {
+          var wl = this.getAttribute('data-wl');
+          el('wavelength').value = wl;
+          updateWlChips(wl);
+          recalc();
+        });
+      }
+
+      // Initialize
+      syncSensorFields();
+      syncWdMode();
+      recalc();
+    })();
+  </script>
+</body>
+</html>
