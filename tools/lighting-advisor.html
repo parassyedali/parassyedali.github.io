@@ -658,6 +658,47 @@
         animation-duration: 0.01ms !important;
       }
     }
+    .eq-section {
+      margin-top: 20px;
+    }
+    .eq-copy {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.6;
+      max-width: 78ch;
+      margin-bottom: 14px;
+    }
+    .eq-block {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 14px 16px;
+      display: grid;
+      gap: 10px;
+    }
+    .eq-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 6px 14px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      border-bottom: 1px dashed rgba(255, 255, 255, 0.06);
+      padding-bottom: 8px;
+    }
+    .eq-row:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+    .eq-expr {
+      color: var(--accent);
+      font-weight: 500;
+    }
+    .eq-note {
+      color: var(--muted);
+      font-size: 0.72rem;
+    }
   </style>
 </head>
 <body>
@@ -826,6 +867,39 @@
       <div class="report-footer">
         <a href="/">&larr; Back to Home</a>
         <span>Read the companion note: <a href="/logs/lighting-before-models.html">Why I Check Lighting Before Touching a Model</a></span>
+      </div>
+    </section>
+    <section class="roi-box eq-section" aria-labelledby="how-it-works-title">
+      <span class="roi-corner roi-tl" aria-hidden="true"></span>
+      <span class="roi-corner roi-tr" aria-hidden="true"></span>
+      <span class="roi-corner roi-bl" aria-hidden="true"></span>
+      <span class="roi-corner roi-br" aria-hidden="true"></span>
+      <div class="panel-bar" style="margin-bottom: 12px;">
+        <h2 id="how-it-works-title" class="panel-title"><span class="hud-prefix" aria-hidden="true">// </span>How It Works &amp; Equations</h2>
+        <span style="font-family: var(--mono); font-size: 0.66rem; color: var(--muted);">OPTICAL RULES</span>
+      </div>
+      <p class="eq-copy">Good lighting geometry physically boosts feature-to-background contrast before software ever runs. By controlling incidence angle, diffusion, and wavelength, you suppress specular glare and ambient drift so simple thresholds and edge tools stay reliable on the line.</p>
+      <div class="eq-block">
+        <div class="eq-row">
+          <span class="eq-expr">&theta;i = &theta;r &nbsp;(Brightfield vs. Specular)</span>
+          <span class="eq-note">mirror angle reflects glare straight into the lens</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">&theta;i &lt; 25&deg; &nbsp;(Darkfield Grazing)</span>
+          <span class="eq-note">flat surface reflects away; scratches scatter bright</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">Coaxial / Dome + Cross-Polarizer</span>
+          <span class="eq-note">diffuse fill tames specular hot spots on shiny metal</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">&lambda;_filter = &lambda;_LED &nbsp;|&nbsp; Opp. Color = Dark</span>
+          <span class="eq-note">same color brightens; complementary color maximizes contrast</span>
+        </div>
+        <div class="eq-row">
+          <span class="eq-expr">L = 0.2126R + 0.7152G + 0.0722B</span>
+          <span class="eq-note">Rec. 709 luminance used for histogram, clip (&ge;250), and crush (&le;5)</span>
+        </div>
       </div>
     </section>
   </main>
