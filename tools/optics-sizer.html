@@ -9,8 +9,15 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <!-- Cloudflare Web Analytics -->
-  <script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script>
+  <!-- Cloudflare Web Analytics --><script>
+    if (location.hostname === 'parassyedali.com') {
+      const s = document.createElement('script');
+      s.type = 'module';
+      s.src = 'https://static.cloudflareinsights.com/beacon.min.js';
+      s.setAttribute('data-cf-beacon', '{"token": "393abc7dc8554cd99af2bfd5703db3d6"}');
+      document.body.appendChild(s);
+    }
+  </script><!-- End Cloudflare Web Analytics -->
   <style>
     :root {
       --bg: #080B10;
