@@ -8,6 +8,27 @@
     <atom:link href="https://parassyedali.com/feed.xml" rel="self" type="application/rss+xml" />
 
     <item>
+      <title>Should You Even Use Machine Vision?</title>
+      <link>https://parassyedali.com/logs/should-you-use-vision.html</link>
+      <guid isPermaLink="true">https://parassyedali.com/logs/should-you-use-vision.html</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 -0800</pubDate>
+      <description>A first-principles gate checklist before funding an industrial vision station: 7 red flags, non-value-adding inspection cost, a 7-step lifecycle, and POC/Gage R&amp;R exit gates.</description>
+    </item>
+    <item>
+      <title>7 Shop-Floor Optical Rules That Beat Software Complexity</title>
+      <link>https://parassyedali.com/logs/optical-rules.html</link>
+      <guid isPermaLink="true">https://parassyedali.com/logs/optical-rules.html</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 -0800</pubDate>
+      <description>Seven practical optical, lighting, strobing, calibration, and trigger-timing rules that keep industrial machine vision software pipelines lean and reliable.</description>
+    </item>
+    <item>
+      <title>Version-Controlling Black-Box Vision Programs in Git</title>
+      <link>https://parassyedali.com/logs/version-control-vision.html</link>
+      <guid isPermaLink="true">https://parassyedali.com/logs/version-control-vision.html</guid>
+      <pubDate>Sat, 26 Dec 2026 00:00:00 -0800</pubDate>
+      <description>A practical shop-floor Git playbook for binary vision recipes, human-diffable exports, calibration manifests, golden image storage, PR checklists, rollback drills, and Gage R&amp;R sign-off.</description>
+    </item>
+    <item>
       <title>Why I Check Lighting Before Touching a Model</title>
       <link>https://parassyedali.com/logs/lighting-before-models.html</link>
       <guid isPermaLink="true">https://parassyedali.com/logs/lighting-before-models.html</guid>

@@ -1,0 +1,732 @@
+<!DOCTYPE html>
+<html lang="en" data-overlay="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>7 Shop-Floor Optical Rules That Beat Software Complexity | Paras Syed Ali</title>
+  <meta name="description" content="Seven practical optical, lighting, strobing, calibration, and trigger-timing rules that keep industrial machine vision software pipelines lean and reliable." />
+  <link rel="canonical" href="https://parassyedali.com/logs/optical-rules.html" />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <link rel="alternate" type="application/rss+xml" title="Paras Syed Ali Field Notes" href="https://parassyedali.com/feed.xml" />
+
+  <!-- Open Graph / LinkedIn / iMessage -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Paras Syed Ali" />
+  <meta property="og:url" content="https://parassyedali.com/logs/optical-rules.html" />
+  <meta property="og:title" content="7 Shop-Floor Optical Rules That Beat Software Complexity" />
+  <meta property="og:description" content="Seven practical optical, lighting, strobing, calibration, and trigger-timing rules that keep industrial machine vision software pipelines lean and reliable." />
+  <meta property="og:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+  <meta property="article:published_time" content="2026-12-26T00:00:00-08:00" />
+  <meta property="article:author" content="Paras Syed Ali" />
+  <meta property="article:section" content="VISION" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="7 Shop-Floor Optical Rules That Beat Software Complexity" />
+  <meta name="twitter:description" content="Seven practical optical, lighting, strobing, calibration, and trigger-timing rules that keep industrial machine vision software pipelines lean and reliable." />
+  <meta name="twitter:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta name="twitter:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "7 Shop-Floor Optical Rules That Beat Software Complexity",
+    "description": "Seven practical optical, lighting, strobing, calibration, and trigger-timing rules that keep industrial machine vision software pipelines lean and reliable.",
+    "image": "https://parassyedali.com/og-preview.jpg",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "articleSection": "VISION",
+    "author": {
+      "@type": "Person",
+      "name": "Paras Syed Ali",
+      "url": "https://parassyedali.com/"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Paras Syed Ali",
+      "url": "https://parassyedali.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://parassyedali.com/logs/optical-rules.html"
+    }
+  }
+  </script>
+
+  <script>
+    try {
+      const saved = localStorage.getItem('hud-overlay');
+      if (saved === 'off' || saved === 'on') {
+        document.documentElement.setAttribute('data-overlay', saved);
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080B10;
+      --surface: #0F141D;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.1);
+      --amber: #F59E0B;
+      --green: #10B981;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body { line-height: 1.65; overflow-x: clip; position: relative; min-height: 100vh; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 1000;
+      background: var(--accent);
+      color: #041216;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible { left: 16px; }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .calibration-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px, 128px 128px, 128px 128px;
+      transition: opacity 0.25s ease;
+    }
+
+    html[data-overlay="off"] .calibration-grid,
+    html[data-overlay="off"] .roi-corner,
+    html[data-overlay="off"] #cursor-hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html[data-overlay="off"] .hud-prefix { display: none !important; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .roi-box { position: relative; background: var(--surface); border: 1px solid var(--border); padding: 28px; }
+    .roi-corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+    .roi-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .roi-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .roi-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .roi-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 11, 16, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: 10px 0;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      order: 1;
+      margin-right: auto;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      order: 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    #overlay-toggle {
+      order: 3;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 4px;
+      padding: 6px 10px;
+      min-height: 32px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay-toggle:hover { background: rgba(34, 211, 238, 0.18); }
+    html[data-overlay="off"] #overlay-toggle {
+      color: var(--muted);
+      background: transparent;
+      border-color: rgba(156, 163, 175, 0.3);
+    }
+    .toggle-label-short { display: none; }
+
+    main { padding: 48px 0 64px; }
+    .article-shell { max-width: 740px; margin: 0 auto; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 24px;
+      min-height: 36px;
+      transition: color 0.2s ease;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .article-header { margin-bottom: 40px; }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .blog-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    h1 {
+      font-size: clamp(1.7rem, 4.4vw, 2.35rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .article-lead {
+      color: var(--muted);
+      font-size: clamp(0.96rem, 2.2vw, 1.04rem);
+      line-height: 1.6;
+    }
+
+    .article-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .article-body h2 {
+      font-size: clamp(1.14rem, 2.5vw, 1.32rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-top: 18px;
+      padding-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      font-weight: 500;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 3px;
+      padding: 2px 7px;
+      line-height: 1.2;
+      flex-shrink: 0;
+    }
+    .article-body p {
+      color: #D1D5DB;
+      font-size: 0.99rem;
+      line-height: 1.72;
+    }
+    .article-body a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+      transition: border-color 0.2s ease;
+    }
+    .article-body a:hover { border-bottom-color: var(--accent); }
+    .article-body ul,
+    .article-body ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      color: #D1D5DB;
+      font-size: 0.96rem;
+      line-height: 1.65;
+    }
+    .article-body li strong { color: var(--text); font-weight: 500; }
+
+    /* Formula Block */
+    .eq-box {
+      background: #0A0E14;
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 12px 15px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      line-height: 1.65;
+      color: var(--accent);
+      overflow-x: auto;
+    }
+    .eq-box .eq-dim {
+      color: var(--muted);
+      font-size: 0.72rem;
+      display: block;
+      margin-top: 2px;
+    }
+
+    /* Pipeline Grid */
+    .pipeline-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 10px;
+      margin: 4px 0;
+    }
+    .pipe-step {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 11px 12px;
+    }
+    .pipe-step .s-num {
+      font-family: var(--mono);
+      font-size: 0.66rem;
+      color: var(--accent);
+      margin-bottom: 3px;
+    }
+    .pipe-step .s-name {
+      font-size: 0.85rem;
+      font-weight: 500;
+      color: var(--text);
+      line-height: 1.3;
+    }
+
+    /* Tool Strip */
+    .tool-strip {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 18px 20px;
+      margin-top: 8px;
+    }
+    .tool-strip-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--green);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .tool-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-family: var(--mono);
+      font-size: 0.76rem;
+    }
+
+    .article-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .article-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .article-footer a:hover { text-decoration: underline; }
+
+    footer { padding: 36px 0 60px; border-top: 1px solid var(--border); }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    #cursor-hud {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 999;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(34, 211, 238, 0.8);
+      background: rgba(8, 11, 16, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 10px;
+      border-radius: 4px;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (hover: none), (pointer: coarse) { #cursor-hud { display: none; } }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      main { padding: 28px 0 48px; }
+      nav { gap: 8px 12px; padding: 8px 0 6px; }
+      .brand { order: 1; font-size: 0.82rem; min-height: 44px; }
+      #overlay-toggle { order: 2; min-height: 44px; padding: 6px 10px; font-size: 0.68rem; }
+      .toggle-label-full { display: none; }
+      .toggle-label-short { display: inline; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        padding-top: 2px;
+      }
+      .nav-links a { font-size: 0.72rem; padding: 0 3px; min-height: 44px; }
+      .roi-box { padding: 20px; }
+      .pipeline-grid { grid-template-columns: repeat(2, 1fr); }
+      .article-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+      footer { padding: 28px 0 44px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      #cursor-hud { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="calibration-grid" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <nav aria-label="Primary">
+        <a href="/" class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><span class="hud-prefix" aria-hidden="true">// </span>PARAS_SYED_ALI</span>
+        </a>
+        <button id="overlay-toggle" type="button" aria-label="Toggle HUD overlay" aria-pressed="true">[ <span class="toggle-label-full">OVERLAY</span><span class="toggle-label-short">HUD</span>: <span id="overlay-state">ON</span> ]</button>
+        <div class="nav-links">
+          <a href="/#about">About</a>
+          <a href="/#gallery">Frames</a>
+          <a href="/#blog">Logs</a>
+          <a href="/#lab">Lab</a>
+          <a href="/#contact">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <article class="article-shell">
+      <a href="/#blog" class="back-link">&larr; Back to Field Notes</a>
+
+      <div class="roi-box article-header">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="article-meta">
+          <span class="blog-tag hud-tag">VISION</span>
+          <time datetime="2026-12-26">Dec 2026</time>
+          <span aria-hidden="true">/</span>
+          <span>~5 min read</span>
+        </div>
+        <h1>7 Shop-Floor Optical Rules That Beat Software Complexity</h1>
+        <p class="article-lead">
+          If your optics, lighting, and calibration are right, the software pipeline stays boring and preprocessing stays minimal. Here are seven rules that keep stations stable after launch.
+        </p>
+      </div>
+
+      <div class="article-body">
+        <h2><span class="sec-num" aria-hidden="true">01</span> Sample past Nyquist before tuning algorithms</h2>
+        <p>
+          Never try to recover missing spatial detail with edge-enhancement kernels or upsampling. Size your pixel pitch to the smallest defect or feature you must resolve, leaving headroom for sub-pixel noise and lens MTF roll-off. On 3D profilers, match your travel-axis scan rate to X-resolution so pixels stay isotropic instead of stretched.
+        </p>
+        <div class="eq-box">
+          px_feature = feature_mm / (FOV_mm / sensor_px) &nbsp;&nbsp;[rule: &ge; 3 px detection, &ge; 10 px metrology]
+          <span class="eq-dim">Verify pixel pitch, Airy disk, and 1:1 scan rate with the <a href="/tools/optics-sizer.html">Optics Sizer</a> and <a href="/tools/square-pixel.html">Square-Pixel Calculator</a>.</span>
+        </div>
+
+        <h2><span class="sec-num" aria-hidden="true">02</span> Match modality and lens geometry to physics</h2>
+        <p>
+          Pick the sensor family for the physical quantity you need: 2D area cameras for discrete stationary scenes, line-scan and TDI cameras for continuous webs or curved surfaces, and 3D laser triangulation, stereo, time-of-flight (ToF), or structured light when height carries the signal.
+        </p>
+        <p>
+          Watch out for perspective magnification drift on standard entocentric lenses. Any Z-height stack-up or part tilt changes apparent size across the field of view. For tight dimensional gauging, step up to a telecentric lens and check groove occlusion or line-of-sight blind zones before mounting hardware.
+        </p>
+        <div class="eq-box">
+          &Delta;y_edge &approx; &Delta;Z &middot; (FOV / 2) / WD &nbsp;&nbsp;[entocentric similar-triangle error]
+          <span class="eq-dim">Check occlusion and link sizing with the <a href="/tools/dead-angle.html">Dead-Angle Shadow Checker</a> and <a href="/tools/bandwidth-sizer.html">Camera Bandwidth Sizer</a>.</span>
+        </div>
+
+        <h2><span class="sec-num" aria-hidden="true">03</span> Engineer lighting geometry before reaching for filters</h2>
+        <p>
+          Lighting angle and diffusion carry more leverage than any optical accessory. Lock down geometry first—brightfield for matte contrast, low-angle darkfield for surface scratches, diffuse on-axis lighting (DOAL) for flat specular features, dome or flat dome for curved reflective parts, and backlight for silhouettes. Only after geometry is right should you layer cross-polarizers, neutral-density (ND) filters, or narrow bandpass/color filters to kill residual glare and ambient drift.
+        </p>
+        <div class="eq-box">
+          &theta;_i = &theta;_r (specular peak) &nbsp;|&nbsp; &lambda;_filter = &lambda;_LED (reject ambient shop light)
+          <span class="eq-dim">Test glare offset and histogram balance using the <a href="/tools/glare-angle.html">Glare Angle Checker</a> and <a href="/tools/lighting-advisor.html">Lighting Advisor</a>.</span>
+        </div>
+
+        <h2><span class="sec-num" aria-hidden="true">04</span> Freeze motion with strobe/PWM lighting</h2>
+        <p>
+          Cranking sensor gain injects noise across every pixel; sharpening filters amplify that noise into false edges. On moving lines, overdrive an LED strobe or tight PWM pulse so short exposure times physically freeze part motion while keeping gain at unity. Keep motion smear below half a pixel for metrology.
+        </p>
+        <div class="eq-box">
+          blur_px = (speed_mm_s &times; exposure_s) / (mm_per_px) &nbsp;&nbsp;[target: &le; 0.5 px]
+          <span class="eq-dim">Size max exposure and aperture headroom with the <a href="/tools/optics-sizer.html">Optics Sizer</a>.</span>
+        </div>
+
+        <h2><span class="sec-num" aria-hidden="true">05</span> Calibrate 2D intrinsics/extrinsics and lens distortion</h2>
+        <p>
+          Pixel-to-millimeter scale factors alone hide optical bow and camera tilt. Solve camera intrinsics and extrinsics using flat chrome-on-glass dot grids or checkerboard targets that cover the working plane, correcting radial distortion (<code>k1, k2, k3</code>) and tangential decentering (<code>p1, p2</code>).
+        </p>
+        <div class="eq-box">
+          x_dist = x(1 + k1&middot;r<sup>2</sup> + k2&middot;r<sup>4</sup> + k3&middot;r<sup>6</sup>) + 2p1&middot;xy + p2(r<sup>2</sup> + 2x<sup>2</sup>)
+          <span class="eq-dim">Define explicit recalibration triggers: camera/lens swap, bump/crash event, thermal shift, bracket looseness, or failed golden-part check.</span>
+        </div>
+
+        <h2><span class="sec-num" aria-hidden="true">06</span> Calibrate motion trigger delay on constant-velocity stages</h2>
+        <p>
+          Software polling and PLC scan jitter look identical to part drift when a target moves at constant velocity. Use encoder-based or FPGA hardware triggers directly into the camera strobe controller, and calibrate direction-specific static offsets for bidirectional scans so forward and reverse passes align to the same physical datum.
+        </p>
+        <div class="eq-box">
+          &Delta;x_jitter = v_stage &times; &Delta;t_trigger &nbsp;&nbsp;[e.g., 500 mm/s &times; 1 ms = 0.5 mm phantom shift]
+          <span class="eq-dim">Verify bidirectional offset repeatability during commissioning before locking calibration tables.</span>
+        </div>
+
+        <h2><span class="sec-num" aria-hidden="true">07</span> Keep the vision software pipeline lean</h2>
+        <p>
+          Every morphological open/close, blur, or adaptive threshold you stack to rescue weak contrast adds fragile magic numbers that break when part finish shifts. Fix contrast in hardware first so an example flow like the 8 steps below stays transparent and easy to audit:
+        </p>
+        <div class="pipeline-grid">
+          <div class="pipe-step"><div class="s-num">01</div><div class="s-name">Acquire &amp; Validate</div></div>
+          <div class="pipe-step"><div class="s-num">02</div><div class="s-name">Calibrate / Undistort</div></div>
+          <div class="pipe-step"><div class="s-num">03</div><div class="s-name">Locate Datum / Fixture</div></div>
+          <div class="pipe-step"><div class="s-num">04</div><div class="s-name">Minimal Preprocess</div></div>
+          <div class="pipe-step"><div class="s-num">05</div><div class="s-name">Segment / Extract</div></div>
+          <div class="pipe-step"><div class="s-num">06</div><div class="s-name">Measure / Classify</div></div>
+          <div class="pipe-step"><div class="s-num">07</div><div class="s-name">Apply Pass/Fail Limits</div></div>
+          <div class="pipe-step"><div class="s-num">08</div><div class="s-name">Output &amp; Log Results</div></div>
+        </div>
+
+        <div class="tool-strip">
+          <div class="tool-strip-label">Interactive Lab Calculators</div>
+          <div class="tool-links">
+            <a href="/tools/optics-sizer.html">Optics Sizer &rarr;</a>
+            <a href="/tools/lighting-advisor.html">Lighting Advisor &rarr;</a>
+            <a href="/tools/square-pixel.html">Square-Pixel &rarr;</a>
+            <a href="/tools/dead-angle.html">Dead-Angle &rarr;</a>
+            <a href="/tools/glare-angle.html">Glare Angle &rarr;</a>
+            <a href="/tools/bandwidth-sizer.html">Bandwidth Sizer &rarr;</a>
+          </div>
+        </div>
+      </div>
+
+      <div class="article-footer">
+        <a href="/#blog">&larr; Back to Field Notes</a>
+        <span>Next up: <a href="/logs/version-control-vision.html">Version-Controlling Vision in Git &rarr;</a></span>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span>&copy; 2026 PARAS SYED ALI</span>
+        <div class="footer-links">
+          <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN &#8599;</a>
+          <a href="/#lab">LAB</a>
+          <a href="/#contact">CONTACT</a>
+          <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB &#8599;</a>
+          <a href="/feed.xml">RSS &#8599;</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cursor-hud" aria-hidden="true">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const toggleBtn = document.getElementById('overlay-toggle');
+      const stateText = document.getElementById('overlay-state');
+      const hud = document.getElementById('cursor-hud');
+
+      const applyOverlay = (mode) => {
+        const isOn = mode !== 'off';
+        html.setAttribute('data-overlay', isOn ? 'on' : 'off');
+        stateText.textContent = isOn ? 'ON' : 'OFF';
+        toggleBtn.setAttribute('aria-pressed', String(isOn));
+      };
+
+      let initial = html.getAttribute('data-overlay') || 'on';
+      try {
+        const saved = localStorage.getItem('hud-overlay');
+        if (saved === 'on' || saved === 'off') initial = saved;
+      } catch (e) {}
+      applyOverlay(initial);
+
+      toggleBtn.addEventListener('click', () => {
+        const next = html.getAttribute('data-overlay') === 'on' ? 'off' : 'on';
+        applyOverlay(next);
+        try {
+          localStorage.setItem('hud-overlay', next);
+        } catch (e) {}
+      });
+
+      let mx = 0, my = 0;
+      let maxScroll = 1;
+      let rafPending = false;
+      const pad = (n, len) => String(Math.max(0, Math.round(n))).padStart(len, '0');
+
+      const updateMaxScroll = () => {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      };
+
+      const renderHud = () => {
+        rafPending = false;
+        const z = (window.scrollY / maxScroll) * 100;
+        hud.textContent = `X: ${pad(mx, 4)}  Y: ${pad(my, 4)}  Z: ${pad(z, 2)}%`;
+      };
+
+      const scheduleRender = () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(renderHud);
+        }
+      };
+
+      window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
+      window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
+      window.addEventListener('scroll', scheduleRender, { passive: true });
+
+      updateMaxScroll();
+      renderHud();
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>

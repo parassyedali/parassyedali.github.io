@@ -1,0 +1,791 @@
+<!DOCTYPE html>
+<html lang="en" data-overlay="on">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Should You Even Use Machine Vision? | Paras Syed Ali</title>
+  <meta name="description" content="A first-principles gate checklist before funding an industrial vision station: 7 red flags, the cost of non-value-adding inspection, and a 7-step lifecycle." />
+  <link rel="canonical" href="https://parassyedali.com/logs/should-you-use-vision.html" />
+  <meta name="theme-color" content="#080B10" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='10' fill='%23080B10'/%3E%3Cpath d='M14 24V14h10M40 14h10v10M50 40v10H40M24 50H14V40' fill='none' stroke='%2322D3EE' stroke-width='4' stroke-linecap='square'/%3E%3Ccircle cx='32' cy='32' r='6' fill='none' stroke='%2322D3EE' stroke-width='3'/%3E%3Ccircle cx='32' cy='32' r='2' fill='%2322D3EE'/%3E%3C/svg%3E" />
+  <link rel="alternate" type="application/rss+xml" title="Paras Syed Ali Field Notes" href="https://parassyedali.com/feed.xml" />
+
+  <!-- Open Graph / LinkedIn / iMessage -->
+  <meta property="og:type" content="article" />
+  <meta property="og:site_name" content="Paras Syed Ali" />
+  <meta property="og:url" content="https://parassyedali.com/logs/should-you-use-vision.html" />
+  <meta property="og:title" content="Should You Even Use Machine Vision?" />
+  <meta property="og:description" content="A first-principles gate checklist before funding an industrial vision station: 7 red flags, non-value-adding inspection cost, and a 7-step lifecycle." />
+  <meta property="og:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta property="og:image:type" content="image/jpeg" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+  <meta property="article:published_time" content="2026-12-26T00:00:00-08:00" />
+  <meta property="article:author" content="Paras Syed Ali" />
+  <meta property="article:section" content="STRATEGY" />
+
+  <!-- Twitter / X -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="Should You Even Use Machine Vision?" />
+  <meta name="twitter:description" content="A first-principles gate checklist before funding an industrial vision station: 7 red flags, non-value-adding inspection cost, and a 7-step lifecycle." />
+  <meta name="twitter:image" content="https://parassyedali.com/og-preview.jpg" />
+  <meta name="twitter:image:alt" content="Paras Syed Ali: Machine Vision, AI, and Automation on a dark optical calibration grid" />
+
+  <!-- Structured Data -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "BlogPosting",
+    "headline": "Should You Even Use Machine Vision?",
+    "description": "A first-principles gate checklist before funding an industrial vision station: 7 red flags, the cost of non-value-adding inspection, and a 7-step lifecycle.",
+    "image": "https://parassyedali.com/og-preview.jpg",
+    "datePublished": "2026-12-26",
+    "dateModified": "2026-12-26",
+    "articleSection": "STRATEGY",
+    "author": {
+      "@type": "Person",
+      "name": "Paras Syed Ali",
+      "url": "https://parassyedali.com/"
+    },
+    "publisher": {
+      "@type": "Person",
+      "name": "Paras Syed Ali",
+      "url": "https://parassyedali.com/"
+    },
+    "mainEntityOfPage": {
+      "@type": "WebPage",
+      "@id": "https://parassyedali.com/logs/should-you-use-vision.html"
+    }
+  }
+  </script>
+
+  <script>
+    try {
+      const saved = localStorage.getItem('hud-overlay');
+      if (saved === 'off' || saved === 'on') {
+        document.documentElement.setAttribute('data-overlay', saved);
+      }
+    } catch (e) {}
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --bg: #080B10;
+      --surface: #0F141D;
+      --border: rgba(255, 255, 255, 0.08);
+      --text: #F3F4F6;
+      --muted: #9CA3AF;
+      --accent: #22D3EE;
+      --accent-soft: rgba(34, 211, 238, 0.1);
+      --amber: #F59E0B;
+      --green: #10B981;
+      --mono: 'JetBrains Mono', monospace;
+      --sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg); color: var(--text); font-family: var(--sans); }
+    body { line-height: 1.65; overflow-x: clip; position: relative; min-height: 100vh; }
+
+    .skip-link {
+      position: absolute;
+      left: -9999px;
+      top: 12px;
+      z-index: 1000;
+      background: var(--accent);
+      color: #041216;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 500;
+      padding: 10px 14px;
+      border-radius: 4px;
+      text-decoration: none;
+    }
+    .skip-link:focus,
+    .skip-link:focus-visible { left: 16px; }
+
+    a:focus-visible,
+    button:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+      border-radius: 3px;
+    }
+
+    .calibration-grid {
+      position: fixed;
+      inset: 0;
+      pointer-events: none;
+      z-index: 0;
+      background-image:
+        radial-gradient(rgba(34, 211, 238, 0.12) 1px, transparent 1px),
+        linear-gradient(to right, rgba(34, 211, 238, 0.03) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(34, 211, 238, 0.03) 1px, transparent 1px);
+      background-size: 32px 32px, 128px 128px, 128px 128px;
+      transition: opacity 0.25s ease;
+    }
+
+    html[data-overlay="off"] .calibration-grid,
+    html[data-overlay="off"] .roi-corner,
+    html[data-overlay="off"] #cursor-hud {
+      opacity: 0 !important;
+      pointer-events: none !important;
+    }
+    html[data-overlay="off"] .hud-prefix { display: none !important; }
+
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      z-index: 1;
+    }
+
+    .roi-box { position: relative; background: var(--surface); border: 1px solid var(--border); padding: 28px; }
+    .roi-corner {
+      position: absolute;
+      width: 10px;
+      height: 10px;
+      border-color: var(--accent);
+      border-style: solid;
+      pointer-events: none;
+      transition: opacity 0.25s ease, transform 0.2s ease;
+    }
+    .roi-tl { top: -1px; left: -1px; border-width: 2px 0 0 2px; }
+    .roi-tr { top: -1px; right: -1px; border-width: 2px 2px 0 0; }
+    .roi-bl { bottom: -1px; left: -1px; border-width: 0 0 2px 2px; }
+    .roi-br { bottom: -1px; right: -1px; border-width: 0 2px 2px 0; }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      background: rgba(8, 11, 16, 0.85);
+      backdrop-filter: blur(8px);
+      border-bottom: 1px solid var(--border);
+    }
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      min-height: 64px;
+      padding: 10px 0;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .brand {
+      order: 1;
+      margin-right: auto;
+      font-family: var(--mono);
+      font-size: 0.88rem;
+      font-weight: 500;
+      color: var(--text);
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      white-space: nowrap;
+      min-height: 36px;
+    }
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--green);
+      box-shadow: 0 0 8px var(--green);
+      flex-shrink: 0;
+    }
+    .nav-links {
+      order: 2;
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      flex-wrap: wrap;
+    }
+    .nav-links a {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      transition: color 0.2s;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .nav-links a:hover { color: var(--accent); }
+
+    #overlay-toggle {
+      order: 3;
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      letter-spacing: 0.05em;
+      color: var(--accent);
+      background: var(--accent-soft);
+      border: 1px solid rgba(34, 211, 238, 0.35);
+      border-radius: 4px;
+      padding: 6px 10px;
+      min-height: 32px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      white-space: nowrap;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+    #overlay-toggle:hover { background: rgba(34, 211, 238, 0.18); }
+    html[data-overlay="off"] #overlay-toggle {
+      color: var(--muted);
+      background: transparent;
+      border-color: rgba(156, 163, 175, 0.3);
+    }
+    .toggle-label-short { display: none; }
+
+    main { padding: 48px 0 64px; }
+    .article-shell { max-width: 740px; margin: 0 auto; }
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+      text-decoration: none;
+      margin-bottom: 24px;
+      min-height: 36px;
+      transition: color 0.2s ease;
+    }
+    .back-link:hover { color: var(--accent); }
+
+    .article-header { margin-bottom: 40px; }
+    .article-meta {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 12px;
+      margin-bottom: 16px;
+      font-family: var(--mono);
+      font-size: 0.74rem;
+      color: var(--muted);
+    }
+    .blog-tag {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--amber);
+      background: rgba(245, 158, 11, 0.1);
+      border: 1px solid rgba(245, 158, 11, 0.25);
+      padding: 2px 7px;
+      border-radius: 3px;
+      white-space: nowrap;
+    }
+    h1 {
+      font-size: clamp(1.7rem, 4.4vw, 2.35rem);
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      line-height: 1.2;
+      margin-bottom: 14px;
+      color: var(--text);
+    }
+    .article-lead {
+      color: var(--muted);
+      font-size: clamp(0.96rem, 2.2vw, 1.04rem);
+      line-height: 1.6;
+    }
+
+    .article-body {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+    .article-body h2 {
+      font-size: clamp(1.18rem, 2.6vw, 1.38rem);
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      color: var(--text);
+      margin-top: 20px;
+      padding-top: 8px;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .sec-num {
+      font-family: var(--mono);
+      font-size: 0.76rem;
+      font-weight: 400;
+      color: var(--accent);
+      flex-shrink: 0;
+    }
+    .article-body p {
+      color: #D1D5DB;
+      font-size: 0.99rem;
+      line-height: 1.72;
+    }
+    .article-body a {
+      color: var(--accent);
+      text-decoration: none;
+      border-bottom: 1px solid rgba(34, 211, 238, 0.35);
+      transition: border-color 0.2s ease;
+    }
+    .article-body a:hover { border-bottom-color: var(--accent); }
+    .article-body ul,
+    .article-body ol {
+      padding-left: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      color: #D1D5DB;
+      font-size: 0.97rem;
+      line-height: 1.65;
+    }
+    .article-body li strong { color: var(--text); font-weight: 500; }
+    .article-body code {
+      font-family: var(--mono);
+      font-size: 0.85em;
+      color: var(--accent);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.18);
+      padding: 1px 5px;
+      border-radius: 3px;
+    }
+
+    /* Callout & Flag Cards */
+    .flag-list {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin: 4px 0;
+    }
+    .flag-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--amber);
+      padding: 16px 18px;
+    }
+    .flag-head {
+      display: flex;
+      align-items: baseline;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+    .flag-num {
+      font-family: var(--mono);
+      font-size: 0.72rem;
+      color: var(--amber);
+      flex-shrink: 0;
+    }
+    .flag-title {
+      font-size: 0.98rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+    .flag-card p {
+      font-size: 0.92rem;
+      line-height: 1.6;
+      color: var(--muted);
+    }
+
+    .callout-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-left: 3px solid var(--accent);
+      padding: 18px 20px;
+      margin: 4px 0;
+    }
+    .callout-box.green { border-left-color: var(--green); }
+    .callout-label {
+      font-family: var(--mono);
+      font-size: 0.7rem;
+      color: var(--accent);
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      margin-bottom: 10px;
+    }
+    .callout-box.green .callout-label { color: var(--green); }
+
+    /* Lifecycle Strip */
+    .lifecycle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(185px, 1fr));
+      gap: 10px;
+      margin: 4px 0;
+    }
+    .stage-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 12px 14px;
+    }
+    .stage-idx {
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      letter-spacing: 0.06em;
+      margin-bottom: 4px;
+    }
+    .stage-name {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 3px;
+    }
+    .stage-note {
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    /* Gate Metrics Table */
+    .gate-table {
+      display: grid;
+      gap: 10px;
+      margin-top: 8px;
+    }
+    .gate-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 6px 14px;
+      padding: 10px 12px;
+      background: #0A0E14;
+      border: 1px solid var(--border);
+      border-radius: 3px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+    }
+    .gate-key { color: var(--text); font-weight: 500; }
+    .gate-val { color: var(--green); }
+    .gate-val.amber { color: var(--amber); }
+
+    .article-footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .article-footer a {
+      color: var(--accent);
+      text-decoration: none;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .article-footer a:hover { text-decoration: underline; }
+
+    footer { padding: 36px 0 60px; border-top: 1px solid var(--border); }
+    .footer-inner {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+    .footer-links { display: flex; gap: 20px; flex-wrap: wrap; }
+    .footer-links a {
+      color: var(--text);
+      text-decoration: none;
+      padding: 8px 2px;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+    .footer-links a:hover { color: var(--accent); }
+
+    #cursor-hud {
+      position: fixed;
+      bottom: 14px;
+      right: 16px;
+      z-index: 999;
+      font-family: var(--mono);
+      font-size: 0.68rem;
+      color: rgba(34, 211, 238, 0.8);
+      background: rgba(8, 11, 16, 0.88);
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      padding: 4px 10px;
+      border-radius: 4px;
+      pointer-events: none;
+      user-select: none;
+      transition: opacity 0.25s ease;
+      backdrop-filter: blur(4px);
+    }
+
+    @media (hover: none), (pointer: coarse) { #cursor-hud { display: none; } }
+
+    @media (max-width: 768px) {
+      .container { padding: 0 16px; }
+      main { padding: 28px 0 48px; }
+      nav { gap: 8px 12px; padding: 8px 0 6px; }
+      .brand { order: 1; font-size: 0.82rem; min-height: 44px; }
+      #overlay-toggle { order: 2; min-height: 44px; padding: 6px 10px; font-size: 0.68rem; }
+      .toggle-label-full { display: none; }
+      .toggle-label-short { display: inline; }
+      .nav-links {
+        order: 3;
+        width: 100%;
+        justify-content: space-between;
+        flex-wrap: nowrap;
+        gap: 8px;
+        border-top: 1px solid var(--border);
+        padding-top: 2px;
+      }
+      .nav-links a { font-size: 0.72rem; padding: 0 3px; min-height: 44px; }
+      .roi-box { padding: 20px; }
+      .article-footer { flex-direction: column; align-items: flex-start; gap: 8px; }
+      footer { padding: 28px 0 44px; }
+      .footer-inner { flex-direction: column; align-items: flex-start; gap: 12px; }
+      #cursor-hud { display: none; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto; }
+      *, *::before, *::after {
+        transition-duration: 0.01ms !important;
+        animation-duration: 0.01ms !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a href="#main" class="skip-link">Skip to main content</a>
+  <div class="calibration-grid" aria-hidden="true"></div>
+
+  <header>
+    <div class="container">
+      <nav aria-label="Primary">
+        <a href="/" class="brand">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span><span class="hud-prefix" aria-hidden="true">// </span>PARAS_SYED_ALI</span>
+        </a>
+        <button id="overlay-toggle" type="button" aria-label="Toggle HUD overlay" aria-pressed="true">[ <span class="toggle-label-full">OVERLAY</span><span class="toggle-label-short">HUD</span>: <span id="overlay-state">ON</span> ]</button>
+        <div class="nav-links">
+          <a href="/#about">About</a>
+          <a href="/#gallery">Frames</a>
+          <a href="/#blog">Logs</a>
+          <a href="/#lab">Lab</a>
+          <a href="/#contact">Contact</a>
+        </div>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="container">
+    <article class="article-shell">
+      <a href="/#blog" class="back-link">&larr; Back to Field Notes</a>
+
+      <div class="roi-box article-header">
+        <span class="roi-corner roi-tl" aria-hidden="true"></span>
+        <span class="roi-corner roi-tr" aria-hidden="true"></span>
+        <span class="roi-corner roi-bl" aria-hidden="true"></span>
+        <span class="roi-corner roi-br" aria-hidden="true"></span>
+        <div class="article-meta">
+          <span class="blog-tag hud-tag">STRATEGY</span>
+          <time datetime="2026-12-26">Dec 2026</time>
+          <span aria-hidden="true">/</span>
+          <span>~4 min read</span>
+        </div>
+        <h1>Should You Even Use Machine Vision?</h1>
+        <p class="article-lead">
+          The most reliable vision station is often the one you never had to deploy. Before quoting a camera, lens, and controller, keep asking <em>why</em> until you hit the physical root cause.
+        </p>
+      </div>
+
+      <div class="article-body">
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">01</span> First-principles rule: ask WHY until you hit physics</h2>
+        <p>
+          Cameras feel like an easy safety net during a line launch. Whenever a defect escapes or an operator misses a step, the instinct is to bolt an overhead sensor onto the frame and call it contained. That skips the real question: why can the defect happen at all, and why is an optical measurement the best way to stop it?
+        </p>
+        <p>
+          Strip every proposal down with repeated <em>why</em> checks until you reach the mechanical, material, or process root cause. If a part can be seated backward, an asymmetric locating pin eliminates the defect permanently. If a fastener strips because torque drifts, closed-loop fastening data catches it directly. Reserve machine vision for checks where geometry, surface appearance, or assembly state genuinely cannot be constrained mechanically.
+        </p>
+
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">02</span> The 7 Red Flags gate before funding a cell</h2>
+        <p>
+          Any of these red flags is a pause to re-evaluate, not an automatic reason to kill the project. In fast-moving production environments you rarely get every box checked before kickoff. The goal is to surface the risk early, align stakeholders on the trade-off, and build a mitigation plan (or a phased POC) before locking in hardware.
+        </p>
+
+        <div class="flag-list">
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 01</span><span class="flag-title">Is the part design finalized?</span></div>
+            <p>Unfrozen CAD, changing hole patterns, or pending supplier tooling guarantees rework on working distance, lighting clearance, and ROI definitions after launch.</p>
+          </div>
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 02</span><span class="flag-title">Are feature specs, surface roughness, color, and material defined?</span></div>
+            <p>Optics depend on finish and tolerance, not just nominal CAD dimensions. Unspecified anodize tone, grain direction, or sheen swings will turn a stable bench demo into a noisy line station.</p>
+          </div>
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 03</span><span class="flag-title">Is the upstream process controlled?</span></div>
+            <p>If fixturing drifts, surfaces arrive oily, or parts stack with excessive pose variation, the camera ends up policing upstream instability instead of inspecting the target feature.</p>
+          </div>
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 04</span><span class="flag-title">The &ldquo;if I can see it, why can&rsquo;t a vision system?&rdquo; fallacy</span></div>
+            <p>Human eyes dynamically adapt exposure, change viewing angle in real time, and apply decades of physical context. Industrial sensors stare from one fixed pose with fixed optics and zero common sense.</p>
+          </div>
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 05</span><span class="flag-title">Is the inspection genuinely value-adding?</span></div>
+            <p>Every false reject costs rework, line stops, and operator trust. Confirm the check protects safety, function, or an expensive downstream operation rather than rubber-stamping a step that rarely fails.</p>
+          </div>
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 06</span><span class="flag-title">Are pass/fail limits derived from testing and data rather than guesses?</span></div>
+            <p>Arbitrary thresholds borrowed from visual intuition break under production variation. Limits should trace back to measured good/bad samples and functional requirements.</p>
+          </div>
+          <div class="flag-card">
+            <div class="flag-head"><span class="flag-num">FLAG 07</span><span class="flag-title">Is it just &ldquo;nice-to-have&rdquo; data gathering with no reaction plan?</span></div>
+            <p>Logging images without an owner, alarm response, or containment path adds maintenance burden while improving zero yield. Define the exact action triggered on a fail before adding the camera.</p>
+          </div>
+        </div>
+
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">03</span> Respect the cost of non-value-adding inspection</h2>
+        <p>
+          Inspection does not make a bad part good. Once you count mounting brackets, shrouding, wiring, PLC handshakes, calibration upkeep, false-reject handling, and recipe ownership over a line&rsquo;s lifetime, an optical check carries real ongoing cost. Whenever a hard stop, poka-yoke pin, chamfer, mechanical datum, or compliant nest can prevent the error at the source, take the mechanical fix every time. It never needs recalibration after a bulb swap.
+        </p>
+        <p>
+          When a check genuinely clears the red-flag gate, make sure you choose the simplest sensing approach that matches the defect physics. Use the <a href="/tools/modality-picker.html">3D vs. Stereo vs. 2D Picker</a> to narrow down whether standard 2D imaging, stereo, or laser profiling actually fits the problem before writing a hardware spec.
+        </p>
+
+        <h2><span class="sec-num hud-prefix" aria-hidden="true">04</span> A 7-step lifecycle overview</h2>
+        <p>
+          When vision is clearly justified, a simple stage sequence keeps upfront requirements aligned with deployment:
+        </p>
+
+        <div class="lifecycle-grid">
+          <div class="stage-card">
+            <div class="stage-idx">STEP 01</div>
+            <div class="stage-name">Requirements</div>
+            <div class="stage-note">Defect catalog, tolerances, cycle time, reaction plan.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-idx">STEP 02</div>
+            <div class="stage-name">Specify Hardware</div>
+            <div class="stage-note">Modality, resolution, lens geometry, lighting, shrouding.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-idx">STEP 03</div>
+            <div class="stage-name">POC</div>
+            <div class="stage-note">Worst-case parts tested under representative fixture pose.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-idx">STEP 04</div>
+            <div class="stage-name">Calibrate</div>
+            <div class="stage-note">Intrinsics, extrinsics, pixel-to-mm scale, trigger timing.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-idx">STEP 05</div>
+            <div class="stage-name">Train &amp; Test</div>
+            <div class="stage-note">Classic tools first; learned models only where needed.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-idx">STEP 06</div>
+            <div class="stage-name">Validate</div>
+            <div class="stage-note">Variable or Attribute Gage R&amp;R with production operators.</div>
+          </div>
+          <div class="stage-card">
+            <div class="stage-idx">STEP 07</div>
+            <div class="stage-name">Monitor &amp; Maintain</div>
+            <div class="stage-note">Drift tracking, golden-part checks, PM recalibration.</div>
+          </div>
+        </div>
+
+        <p>
+          Keeping those stages explicit upfront aligns engineering, quality, and production on what needs to be proven before committing permanent hardware.
+        </p>
+      </div>
+
+      <div class="article-footer">
+        <a href="/#blog">&larr; Back to Field Notes</a>
+        <span>Next up: <a href="/logs/optical-rules.html">7 Shop-Floor Optical Rules &rarr;</a></span>
+      </div>
+    </article>
+  </main>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span>&copy; 2026 PARAS SYED ALI</span>
+        <div class="footer-links">
+          <a href="https://www.linkedin.com/in/aliparas" target="_blank" rel="noopener">LINKEDIN &#8599;</a>
+          <a href="/#lab">LAB</a>
+          <a href="/#contact">CONTACT</a>
+          <a href="https://github.com/parassyedali" target="_blank" rel="noopener">GITHUB &#8599;</a>
+          <a href="/feed.xml">RSS &#8599;</a>
+        </div>
+      </div>
+    </div>
+  </footer>
+
+  <div id="cursor-hud" aria-hidden="true">X: 0000 &nbsp; Y: 0000 &nbsp; Z: 00%</div>
+
+  <script>
+    (function () {
+      const html = document.documentElement;
+      const toggleBtn = document.getElementById('overlay-toggle');
+      const stateText = document.getElementById('overlay-state');
+      const hud = document.getElementById('cursor-hud');
+
+      const applyOverlay = (mode) => {
+        const isOn = mode !== 'off';
+        html.setAttribute('data-overlay', isOn ? 'on' : 'off');
+        stateText.textContent = isOn ? 'ON' : 'OFF';
+        toggleBtn.setAttribute('aria-pressed', String(isOn));
+      };
+
+      let initial = html.getAttribute('data-overlay') || 'on';
+      try {
+        const saved = localStorage.getItem('hud-overlay');
+        if (saved === 'on' || saved === 'off') initial = saved;
+      } catch (e) {}
+      applyOverlay(initial);
+
+      toggleBtn.addEventListener('click', () => {
+        const next = html.getAttribute('data-overlay') === 'on' ? 'off' : 'on';
+        applyOverlay(next);
+        try {
+          localStorage.setItem('hud-overlay', next);
+        } catch (e) {}
+      });
+
+      let mx = 0, my = 0;
+      let maxScroll = 1;
+      let rafPending = false;
+      const pad = (n, len) => String(Math.max(0, Math.round(n))).padStart(len, '0');
+
+      const updateMaxScroll = () => {
+        maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+      };
+
+      const renderHud = () => {
+        rafPending = false;
+        const z = (window.scrollY / maxScroll) * 100;
+        hud.textContent = `X: ${pad(mx, 4)}  Y: ${pad(my, 4)}  Z: ${pad(z, 2)}%`;
+      };
+
+      const scheduleRender = () => {
+        if (!rafPending) {
+          rafPending = true;
+          window.requestAnimationFrame(renderHud);
+        }
+      };
+
+      window.addEventListener('resize', () => { updateMaxScroll(); scheduleRender(); }, { passive: true });
+      window.addEventListener('mousemove', (e) => { mx = e.clientX; my = e.clientY; scheduleRender(); }, { passive: true });
+      window.addEventListener('scroll', scheduleRender, { passive: true });
+
+      updateMaxScroll();
+      renderHud();
+    })();
+  </script>
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "393abc7dc8554cd99af2bfd5703db3d6"}'></script><!-- End Cloudflare Web Analytics -->
+</body>
+</html>
